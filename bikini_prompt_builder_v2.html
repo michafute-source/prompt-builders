@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Bikini Fashion Prompt Builder v2</title>
+<style>
+:root{
+  --bg:#09081a;--panel:#12112a;--panel2:#171633;--ink:#f7f0ff;--muted:#a9a2d6;--line:#2d2a58;
+  --gold:#f3c74f;--cyan:#10e3c2;--rose:#ff6978;--lav:#8f7cff;--good:#54e0a9;--warn:#ffb85c;
+  --shadow:0 24px 70px rgba(0,0,0,.45);--radius:18px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --serif:Georgia,'Times New Roman',serif;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 18% -12%,#2a2361 0,#09081a 40%),linear-gradient(135deg,#09081a,#0f0d22);color:var(--ink);font-family:var(--sans);min-height:100vh}
+.app{display:grid;grid-template-columns:450px 1fr;min-height:100vh}
+.left{border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(19,18,43,.97),rgba(9,8,26,.97));padding:18px;overflow:auto;max-height:100vh}
+.right{padding:28px 34px;overflow:auto;max-height:100vh}
+header{display:flex;gap:12px;align-items:center;margin-bottom:13px}
+.spark{font-size:25px;color:var(--gold)}
+h1{font-size:17px;line-height:1.15;margin:0;font-weight:850;letter-spacing:.2px}
+.badge{font-size:10px;color:var(--gold);border:1px solid rgba(243,199,79,.36);border-radius:999px;padding:4px 8px;background:rgba(243,199,79,.08);letter-spacing:.09em}
+.sub{color:var(--muted);font-size:11.5px;margin-top:5px;line-height:1.4}
+
+/* Quick Presets */
+.qp-label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.15em;text-transform:uppercase;margin:0 0 8px}
+.quick-presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.qp{border:1px solid var(--line);background:#0d0b22;color:#cfc7ff;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;font-family:var(--sans)}
+.qp:hover{border-color:var(--cyan);color:#fff;background:rgba(16,227,194,.07);transform:translateY(-1px)}
+.qp.active{border-color:var(--gold);color:var(--gold);background:rgba(243,199,79,.09)}
+
+/* Accordion */
+.accordion{border:1px solid var(--line);border-radius:13px;margin:8px 0;background:rgba(23,22,51,.78);overflow:hidden}
+.acc-head{width:100%;border:0;background:linear-gradient(90deg,rgba(243,199,79,.08),transparent);color:var(--ink);padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:850;cursor:pointer;text-align:left;font-size:13.5px;font-family:var(--sans)}
+.num{background:var(--gold);color:#241b00;border-radius:6px;font:900 11px var(--mono);padding:3px 6px;flex-shrink:0}
+.chev{margin-left:auto;color:var(--muted);transition:.15s}
+.accordion.open .chev{transform:rotate(90deg)}
+.acc-body{padding:13px 13px 17px;border-top:1px solid rgba(255,255,255,.06);display:none}
+.accordion.open .acc-body{display:block}
+
+/* Labels, chips, swatches */
+.label{font-size:10.5px;color:var(--gold);font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin:13px 0 7px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid rgba(143,124,255,.22);background:rgba(143,124,255,.10);color:#cfc7ff;border-radius:999px;padding:7px 11px;font-size:12px;cursor:pointer;transition:.15s;line-height:1.2;font-family:var(--sans)}
+.chip:hover{transform:translateY(-1px);border-color:rgba(16,227,194,.5)}
+.chip.sel{background:rgba(16,227,194,.15);border-color:var(--cyan);color:#fff}
+.chip.disabled{opacity:.3;cursor:not-allowed;transform:none!important}
+.chip.warn.sel{border-color:var(--rose);background:rgba(255,105,120,.13)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch-wrap{width:48px;text-align:center;font-size:9.5px;color:#9d96d5}
+.swatch{width:26px;height:26px;margin:0 auto 5px;border-radius:50%;border:1px solid rgba(255,255,255,.38);box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;outline:3px solid transparent;transition:.12s}
+.swatch.sel{outline-color:var(--cyan)}
+.swatch-wrap.disabled{opacity:.3;pointer-events:none}
+.notice{border:1px solid rgba(255,184,92,.35);background:rgba(255,184,92,.08);color:#ffd9a7;border-radius:11px;padding:8px 11px;font-size:11px;line-height:1.45;margin:6px 0 2px}
+
+/* Right panel */
+.topbar{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:18px}
+.topbar h1{font-size:26px}
+.toggle{display:flex;border:1px solid var(--line);border-radius:999px;padding:4px;background:#0d0b22;flex-shrink:0}
+.toggle button{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13px;font-family:var(--sans)}
+.toggle button.active{background:rgba(16,227,194,.12);color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:16px}
+.metric{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(23,22,51,.65)}
+.metric b{font:900 21px var(--mono);color:var(--gold)}
+.metric span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tool{border:1px solid var(--line);background:#100f27;color:#cfc7ff;border-radius:11px;padding:9px 13px;cursor:pointer;font-size:12.5px;font-family:var(--sans);transition:.15s}
+.tool:hover{border-color:var(--cyan);color:#fff}
+
+/* Slot row */
+.slot-row{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.slot-label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}
+.slot-btn{border:1px solid var(--line);background:#0d0b22;color:var(--muted);border-radius:9px;padding:7px 13px;cursor:pointer;font-size:12px;font-weight:700;font-family:var(--mono);transition:.15s;position:relative}
+.slot-btn:hover{border-color:var(--lav);color:#fff}
+.slot-btn.filled{border-color:rgba(143,124,255,.5);color:var(--lav)}
+.slot-btn.filled::after{content:'●';font-size:7px;position:absolute;top:3px;right:4px;color:var(--good)}
+.slot-hint{font-size:10.5px;color:#55506e}
+
+/* Cards */
+.card{background:linear-gradient(180deg,rgba(23,22,51,.9),rgba(11,10,28,.9));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.card-title{font:900 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.copy{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#d8d1ff;border-radius:9px;padding:7px 10px;cursor:pointer;font-size:11.5px;font-family:var(--sans)}
+.copy:hover{border-color:var(--cyan);color:#fff}
+.prompt{padding:18px 20px 22px;font:16px/1.65 var(--serif);white-space:pre-wrap;color:#fff}
+.neg .prompt{color:#ffb8bf;background:rgba(40,0,0,.22)}
+
+/* Progress */
+.progress{padding:13px}
+.layer{display:grid;grid-template-columns:185px 1fr 52px;gap:10px;align-items:center;margin:9px 0}
+.bar{height:6px;background:#27244e;border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));border-radius:999px}
+.layer.on .fill{width:100%}
+.stat{font:800 10px var(--mono);color:#6d659f;text-align:right}
+.layer.on .stat{color:var(--good)}
+
+textarea{width:100%;min-height:88px;background:#0b0a1d;border:1px solid var(--line);border-radius:12px;color:#fff;padding:12px;font:13px/1.45 var(--sans);resize:vertical}
+.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:7px}
+
+@media(max-width:980px){
+  .app{grid-template-columns:1fr}
+  .left,.right{max-height:none}
+  .left{border-right:0;border-bottom:1px solid var(--line)}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .topbar{display:block}
+  .toggle{display:inline-flex;margin-top:10px}
+  .layer{grid-template-columns:120px 1fr 48px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="left">
+  <header>
+    <div class="spark">✧</div>
+    <div>
+      <h1>Fashion Prompt Builder <span class="badge">v2 · BIKINI</span></h1>
+      <div class="sub">Swimwear editorial prompts for ChatGPT Images &amp; Gemini. Selfie mode · Full wet system · Expanded wardrobe · Quick presets.</div>
+    </div>
+  </header>
+  <div class="qp-label">⚡ Quick Style Presets</div>
+  <div class="quick-presets" id="quickPresets"></div>
+  <div id="sections"></div>
+</aside>
+<main class="right">
+  <div class="topbar">
+    <div>
+      <h1>Live Prompt Studio</h1>
+      <div class="sub">Expanded wardrobe &amp; top structure · Selfie mode · Wet system · Skin realism · Social crop labels · Preset slots A / B / C</div>
+    </div>
+    <div class="toggle"><button id="chatgpt" class="active">ChatGPT</button><button id="gemini">Gemini</button></div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><b id="layerCount">0/8</b><span>layers complete</span></div>
+    <div class="metric"><b id="tokenCount">0</b><span>est. tokens</span></div>
+    <div class="metric"><b id="safetyScore">On</b><span>safety engine</span></div>
+    <div class="metric"><b id="platformName">GPT</b><span>output mode</span></div>
+  </div>
+  <div class="tools">
+    <button class="tool" id="copyAll">Copy full package</button>
+    <button class="tool" id="downloadTxt">Download .txt</button>
+    <button class="tool" id="downloadJson">Download .json</button>
+    <button class="tool" id="reset">Reset all</button>
+  </div>
+  <div class="slot-row">
+    <div class="slot-label">Preset slots</div>
+    <button class="slot-btn" id="slot-a">A</button>
+    <button class="slot-btn" id="slot-b">B</button>
+    <button class="slot-btn" id="slot-c">C</button>
+    <div class="slot-hint">Click to save &nbsp;·&nbsp; Shift+click to load</div>
+  </div>
+  <section class="card">
+    <div class="card-head"><div class="card-title">Positive Prompt</div><button class="copy" data-copy="positive">Copy</button></div>
+    <div class="prompt" id="positive"></div>
+  </section>
+  <section class="card neg">
+    <div class="card-head"><div class="card-title">Negative Prompt</div><button class="copy" data-copy="negative">Copy</button></div>
+    <div class="prompt" id="negative"></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div class="card-title">Layer Progress</div></div>
+    <div class="progress" id="progress"></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div class="card-title">Custom Scene Notes</div></div>
+    <div style="padding:16px">
+      <textarea id="custom" placeholder="Example: quiet yacht deck after swimming, marble pool edge, soft morning haze, refined stillness, plenty of clean copy space on the left..."></textarea>
+      <p class="hint">Describe the one specific scene the controls can't capture. Keep it visual, specific, and non-contradictory with your chip selections.</p>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+const HIDDEN_NEGATIVES=[
+  'minor','teen-coded appearance','childlike features','nudity','sexual act','pornographic framing',
+  'fetish styling','crotch-focused framing','explicit pose','voyeuristic framing','underwear-only framing',
+  'deformed hands','bad anatomy','extra fingers','missing fingers','distorted face',
+  'unnatural body proportions','exaggerated arching','unnatural hip twist','broken limbs',
+  'plastic skin','wax skin','AI gloss','over-airbrushed skin','melted fabric edges',
+  'duplicate straps','inconsistent bikini symmetry','low quality','blurry','over-sharpened',
+  'noisy artifacts','watermark','text','logo','see-through wet fabric','unnatural wet fabric transparency'
+];
+
+const QUICK_PRESETS=[
+  {label:'🌴 Quiet Luxury',sel:{
+    preset:{'Aesthetic DNA':['Quiet Luxury Resort']},
+    environment:{'Time of day':['Golden hour'],'Location':['Luxury resort pool'],'Atmosphere':['Calm clear day']},
+    pose:{'Body language':['Relaxed candid'],'Energy':['Quiet'],'Selfie mode':['No selfie']},
+    lightcomp:{'Lighting setup':['Golden-hour resort light'],'Light quality':['Soft diffused'],'Body emphasis':['Full silhouette balanced'],'Framing':['Three-quarter full body']},
+    rendering:{'Camera / film feel':['Hasselblad medium-format look'],'Aspect ratio':['4:5 portrait (Instagram feed)']},
+  }},
+  {label:'💋 Sexy Editorial',sel:{
+    preset:{'Aesthetic DNA':['Sexy Fashion Editorial']},
+    swimwear:{'Silhouette':['Plunging-neckline one-piece'],'Fabric / finish':['Wet-look matte lycra'],'Footwear':['Strappy heeled mules'],'Jewelry':['Body chain (waist / shoulder)']},
+    pose:{'Body language':['Hip-pop editorial stance'],'Energy':['Sultry and composed'],'Selfie mode':['No selfie'],'Narrative tone':['Confident campaign moment']},
+    lightcomp:{'Lighting setup':['Hard sun with controlled shadows'],'Body emphasis':['Full silhouette balanced'],'Framing':['Full-body editorial']},
+    rendering:{'Camera / film feel':['Digital luxury sharpness'],'Aspect ratio':['9:16 vertical (Stories / Reels)']},
+  }},
+  {label:'📱 Beach Selfie',sel:{
+    preset:{'Aesthetic DNA':['Candid Beach Selfie Session']},
+    environment:{'Time of day':['Golden hour'],'Location':['Tropical beach'],'Atmosphere':['Windy shoreline']},
+    pose:{'Body language':['Looking away'],'Energy':['Playful'],'Selfie mode':['Arm-extended front-camera selfie']},
+    lightcomp:{'Lighting setup':['Backlit beach glow'],'Body emphasis':['Face-forward composition'],'Framing':['Selfie arm-extended crop']},
+    rendering:{'Camera / film feel':['Phone camera natural quality'],'Lens behavior':['Wide-angle selfie lens (slight barrel distortion)'],'Aspect ratio':['9:16 vertical (Stories / Reels)']},
+  }},
+  {label:'💦 Wet Cinematic',sel:{
+    preset:{'Aesthetic DNA':['Cinematic Beach Solitude']},
+    physics:{'Wetness state':['Soaked fabric clinging naturally'],'Wet detail':['Water droplets visible on skin','Wet hair slicked back against neck','Reflective wet skin highlight','Rivulet of water on collarbone'],'Skin realism':['Natural soft-body realism','Visible pores','Natural skin folds']},
+    environment:{'Time of day':['Golden hour'],'Location':['Wet shoreline'],'Atmosphere':['Humid tropical haze']},
+    lightcomp:{'Lighting setup':['Backlit beach glow'],'Light quality':['Glossy campaign highlights'],'Framing':['Three-quarter full body']},
+    rendering:{'Camera / film feel':['DSLR realism'],'Aspect ratio':['3:2 editorial (DSLR standard)']},
+  }},
+  {label:'🏄 Sports Campaign',sel:{
+    preset:{'Aesthetic DNA':['Sports Campaign Editorial']},
+    swimwear:{'Silhouette':['Sporty minimal bikini'],'Fabric / finish':['Matte nylon-spandex'],'Footwear':['Barefoot editorial']},
+    pose:{'Body language':['Mid-stride movement'],'Energy':['Confident'],'Selfie mode':['No selfie'],'Narrative tone':['Confident campaign moment']},
+    lightcomp:{'Lighting setup':['Hard sun with controlled shadows'],'Body emphasis':['Full silhouette balanced'],'Framing':['Full-body editorial']},
+    rendering:{'Camera / film feel':['Digital luxury sharpness'],'Aspect ratio':['3:2 editorial (DSLR standard)']},
+  }},
+  {label:'🌺 Boho Island',sel:{
+    preset:{'Aesthetic DNA':['Bohemian Island Boutique']},
+    swimwear:{'Silhouette':['Sarong-layered bikini look'],'Print / pattern':['Tropical floral print','Earth-tone boho print'],'Cover-ups':['Pareo wrap skirt'],'Jewelry':['Anklet styling','Layered necklaces']},
+    environment:{'Time of day':['Bright midday sun'],'Location':['Jungle waterfall'],'Atmosphere':['Humid tropical haze']},
+    lightcomp:{'Lighting setup':['Soft window light'],'Light quality':['Creamy glow']},
+    rendering:{'Camera / film feel':['Fujifilm pastel rendering'],'Aspect ratio':['4:5 portrait (Instagram feed)']},
+  }},
+];
+
+const data=[
+  {key:'preset',icon:'🎛️',title:'Master Preset',groups:[
+    ['Aesthetic DNA',['Custom / no preset','Quiet Luxury Resort','Mediterranean Summer','Sports Campaign Editorial','Vintage Riviera Film','Clean Catalog Swimwear','Glossy Social Campaign','Cinematic Beach Solitude','Bohemian Island Boutique','Scandinavian Minimalist Resort','Sexy Fashion Editorial','Dark Luxe Poolside','Candid Beach Selfie Session']],
+  ]},
+  {key:'identity',icon:'👤',title:'Subject Identity',groups:[
+    ['Age range',['Early 20s','Mid 20s','Late 20s','Early 30s','Mid 30s','Late 30s','40s','50+']],
+    ['Ethnicity / heritage',['Filipina','East Asian','Southeast Asian','South Asian','Latina','Mediterranean','Black / African heritage','Middle Eastern','Scandinavian','Mixed-race ambiguity','Ethnically ambiguous editorial model']],
+    ['Skin tone',['Porcelain','Fair','Light','Medium','Tan','Olive','Warm brown','Deep','Ebony'],'swatch',['#f4e7dc','#e9cda9','#d7aa78','#bd854b','#aa743a','#96713d','#73552f','#54381e','#3b2414']],
+    ['Hair color',['Platinum','Golden Blonde','Strawberry Auburn','Chestnut','Dark Brown','Jet Black','Copper','Silver'],'swatch',['#f4f1dd','#f5ce78','#f4a47f','#a04e39','#8a4f29','#12120f','#ce6a24','#c5c8d2']],
+    ['Hair style',['Long waves','Long straight','Loose curls','Natural curls','Short bob','Pixie cut','Elegant updo','Messy bun','Box braids','Windswept','Wet-look slicked back','Dripping wet hair clinging to neck and shoulders']],
+    ['Body type',['Slim & petite','Slim & tall','Athletic / toned','Hourglass','Curvy','Pear-shaped','Straight / rectangular','Plus size']],
+    ['Identity lock',['No face reference','Soft consistency','Medium consistency','Strong identity lock','Use uploaded/reference face image','Preserve face from previous image']],
+    ['Expression / visibility',['Neutral editorial, full face visible','Soft smile, full face visible','Serious editorial, three-quarter face','Distant and introspective, looking away','Confident resort look, full face visible','Relaxed candid, hair partly covering face','Post-swim serenity, full face visible','Sultry over-shoulder glance','Lips slightly parted, soft editorial','Eyes-only or face-crop editorial']],
+  ]},
+  {key:'swimwear',icon:'👙',title:'Swimwear System',groups:[
+    ['Silhouette',['Classic two-piece bikini','Minimal triangle bikini','Micro triangle bikini','String bikini set','Bandeau bikini set','Balconette / underwire bikini','High-waist bikini set','Sporty minimal bikini','Sarong-layered bikini look','Wrap bikini set','Off-shoulder ruffled bikini top set','Lace-up front bikini set','Cutout one-piece swimsuit','Sculpted one-piece swimsuit','Plunging-neckline one-piece','Open-back one-piece','Ruched monokini','Strapless structured one-piece','Tankini resort set']],
+    ['Top structure',['Triangle cups','Bandeau top','Push-up balconette','Underwire support cup','Sports bra cut','Asymmetric one-shoulder','Halter neck top','Strapless structured top','Triangle tie-back']],
+    ['Bottom cut',['Classic brief bottom','Full-coverage bottom','Boyshort swim bottom','High-leg bikini bottom','High-waist bikini bottom','V-cut bikini bottom','Brazilian-cut bottom','Cheeky bikini bottom','Side-tie bikini bottom','String bikini bottom','Minimal coverage bottom']],
+    ['Structure details',['String-tie sides','Ruched fabric detail','Underwire boning','Triangle tie-back','Halter neckline','Asymmetrical cut','Seamless construction','Metallic ring accents','Clean seams','Sculpted cups','Plunging V-neckline detail','Open back with strap detail','Tie-front knot','Tasteful side cut-outs','Lace-up side detail'],'multi'],
+    ['Waistband & tie detail',['Thin string ties','Wide fabric waistband','Knotted front detail','Buckle hardware accent','Macramé tie detail','Braided strap detail','Gold ring connector','Raw edge trim'],'multi'],
+    ['Cover-ups',['Sheer kimono cover-up','Mesh cover-up dress','Crochet cover-up top','Linen shirt tied at waist','Denim shorts over bikini','Sheer beach dress','Oversized resort shirt','Pareo wrap skirt'],'multi'],
+    ['Fabric / finish',['Matte nylon-spandex','Ribbed swim knit','Soft shimmer fabric','Textured crinkle fabric','Eco swim fabric','Terry resort texture','Wet-look matte lycra','Metallic foil finish (gold)','Metallic foil finish (silver)','Velvet swim fabric','Sequined fashion swimwear','Sheer mesh overlay (tasteful)'],'multi'],
+    ['Color palette',['White','Ivory','Champagne beige','Muted bronze','Deep cocoa brown','Coastal white','Soft sage green','Black','Ocean blue','Aqua','Coral','Terracotta','Sage','Olive','Sunset orange','Chocolate','Red','Dusty rose'],'swatch',['#f7f7f1','#f1e6d4','#d9c4a1','#9b7353','#4d2d22','#f6f3ea','#9daf91','#0b0b0c','#1e63a6','#58c8c8','#ee7f72','#b66140','#7a9c6e','#6f7440','#e56f27','#5c3224','#b3192e','#d4a5a0']],
+    ['Print / pattern',['Solid minimalist color','Subtle tonal texture','Tropical floral print','Palm-leaf print','Island botanical print','Sunset gradient tones','Paisley-inspired print','Earth-tone boho print','Ethnic geometric pattern'],'multi'],
+    ['Footwear',['Barefoot editorial','Luxury strappy sandals','Espadrille wedges','Flip flops (candid)','Strappy heeled mules','Platform sandals'],'multi'],
+    ['Jewelry',['Minimal gold jewelry','Silver layered chains','Body chain (waist / shoulder)','Anklet styling','Statement earrings','Ear cuffs editorial','Layered necklaces','Delicate bracelet stack'],'multi'],
+  ]},
+  {key:'environment',icon:'🌴',title:'Environment',groups:[
+    ['Time of day',['Dawn light','Soft morning','Bright midday sun','Late afternoon warmth','Golden hour','Magic hour / dusk','Blue hour','Night poolside']],
+    ['Location',['Tropical beach','Luxury resort pool','Mediterranean coast','Private villa terrace','Yacht deck','Jungle waterfall','Desert resort','Rooftop infinity pool','Minimalist studio set','Wet shoreline','Rocky coastline','Luxury hotel balcony']],
+    ['Surface / interaction',['Dry sand','Wet sand','Marble pool edge','Wooden deck','Linen daybed','Water reflection','Tide foam','Pool water caustics','Stone steps','White plaster wall'],'multi'],
+    ['Atmosphere',['Calm clear day','Humid tropical haze','Windy shoreline','Overcast storm mood','Sunset glow','Misty ocean air','Bright noon sun','Soft morning haze','Blue-hour calm']],
+  ]},
+  {key:'pose',icon:'🚶',title:'Pose & Emotion',groups:[
+    ['Body language',['Relaxed candid','Walking naturally','Looking away','Adjusting sunglasses','Sitting casually','Leaning on railing','Reclining editorial','Mid-stride movement','Towel interaction','Standing still with restraint','Hip-pop editorial stance','Arms overhead stretch','Hand-on-waist assertive','Seated poolside legs extended','Entering the water','Emerging from water']],
+    ['Energy',['Quiet','Confident','Playful','Elegant','Introspective','Vacation candid','Fashion campaign assertive','Sultry and composed']],
+    ['Selfie mode',['No selfie','Arm-extended front-camera selfie','Mirror selfie — full body','Overhead beach selfie angle','Over-the-shoulder selfie glance','Self-timer candid pool moment','Phone-in-hand casual candid','Low-angle mirror selfie — dressing room']],
+    ['Narrative tone',['No narrative tone','Waiting for someone','Post-swim solitude','Quiet luxury vacation','End-of-day reflection','Resort morning calm','Summer nostalgia','Vacation exhaustion','Escapist fantasy','Confident campaign moment','Private island stillness']],
+  ]},
+  {key:'physics',icon:'💦',title:'Motion & Physics',groups:[
+    ['Motion intensity',['Still editorial calm','Candid micro-movement','Wind-blown hair','Walking motion blur','Ocean spray','Breeze interaction','Sarong movement']],
+    ['Wetness state',['Completely dry styling','Fresh from swim','Damp skin sheen','Water-beaded skin (droplets on dry skin)','Glistening wet skin under sunlight','Soaked fabric clinging naturally','Dripping from hair and shoulders','Salt-water skin texture','Half-emerged from water','Just-stepped-out poolside wet','Towel-dried damp look','Feet in shoreline water']],
+    ['Wet detail',['Water droplets visible on skin','Wet hair slicked back against neck','Fabric darkened by water weight','Natural wet fabric tension (no transparency)','Salt crystals forming on sun-dried skin','Reflective wet skin highlight','Hair strands clinging to face and shoulders','Rivulet of water on collarbone'],'multi'],
+    ['Skin realism',['Natural soft-body realism','Visible pores','Natural skin folds','Subtle body texture','Natural under-eye texture','Minimal retouch realism','Natural hand placement','Weight shifted realistically'],'multi'],
+  ]},
+  {key:'lightcomp',icon:'📷',title:'Lighting & Composition',groups:[
+    ['Lighting setup',['Soft window light','Golden-hour resort light','Backlit beach glow','High-end studio softbox','Overcast diffused light','Hard sun with controlled shadows','Butterfly lighting','Rembrandt lighting']],
+    ['Light quality',['Soft diffused','Deep legible shadows','Low contrast','Clean highlights','Creamy glow','Muted cinematic shadows','Glossy campaign highlights']],
+    ['Body emphasis',['Full silhouette balanced','Face-forward composition','Mid-body and waist emphasis','Legs in frame priority','Back and shoulder showcase','Environmental context priority','Upper body and neckline focus']],
+    ['Framing',['Waist-up portrait','Three-quarter full body','Full-body editorial','Seated environmental portrait','Walking fashion editorial','Catalog front view','Magazine cover crop','Selfie arm-extended crop','Mirror reflection full body','Overhead selfie angle crop']],
+    ['Composition logic',['Centered campaign composition','Subject lower half with top negative space','Off-center subject with central negative space','Minimal uncluttered background','Copy-space on left','Copy-space on right']],
+  ]},
+  {key:'rendering',icon:'🎬',title:'Rendering Style',groups:[
+    ['Camera / film feel',['Hasselblad medium-format look','Leica editorial look','DSLR realism','Kodak Portra feel','Fujifilm pastel rendering','Digital luxury sharpness','Film grain realism','Soft halation glow','Lomography softness','Phone camera natural quality','Front-facing camera softness']],
+    ['Lens behavior',['35mm immersive fashion documentary','50mm environmental lens','85mm portrait lens','135mm compression glamour','Wide-angle resort architecture framing','Paparazzi candid crop','Runway telephoto look','Wide-angle selfie lens (slight barrel distortion)','Phone front camera — natural close perspective','Arm-length selfie focal depth']],
+    ['Aspect ratio',['9:16 vertical (Stories / Reels)','4:5 portrait (Instagram feed)','3:2 editorial (DSLR standard)','4:3 campaign crop','16:9 resort panorama','1:1 square (feed)','2:3 Pinterest portrait']],
+  ]},
+  {key:'extraAvoid',icon:'🚫',title:'Extra Avoid Controls',groups:[
+    ['Optional suppressors',['Pin-up drift','Overly revealing styling','Mannequin stiffness','Overly staged catalog stiffness','Harsh facial retouching','Unrealistic wet fabric cling','Oversexualized expression','Awkward tan lines','Distracting background clutter','Luxury brand logos','Unnatural wet fabric transparency','Unnatural body proportions'],'multi','warn'],
+  ]},
+];
+
+const onePieceSils=['Cutout one-piece swimsuit','Sculpted one-piece swimsuit','Plunging-neckline one-piece','Open-back one-piece','Ruched monokini','Strapless structured one-piece','Tankini resort set'];
+const state={platform:'chatgpt',selections:{},custom:''};
+data.forEach(s=>state.selections[s.key]={});
+
+/* ── Quick Presets ── */
+function renderQuickPresets(){
+  const root=document.getElementById('quickPresets');
+  QUICK_PRESETS.forEach((p,i)=>{
+    const btn=document.createElement('button');
+    btn.className='qp';btn.textContent=p.label;btn.id=`qp-${i}`;
+    btn.onclick=()=>applyQuickPreset(p,btn);
+    root.appendChild(btn);
+  });
+}
+function applyQuickPreset(p,btn){
+  data.forEach(s=>state.selections[s.key]={});
+  document.getElementById('custom').value='';state.custom='';
+  Object.entries(p.sel).forEach(([sec,groups])=>{
+    state.selections[sec]=state.selections[sec]||{};
+    Object.entries(groups).forEach(([grp,opts])=>state.selections[sec][grp]=[...opts]);
+  });
+  document.querySelectorAll('.qp').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  syncUI();build();
+}
+
+/* ── Sections ── */
+function renderSections(){
+  const root=document.getElementById('sections');root.innerHTML='';
+  data.forEach((s,i)=>{
+    const el=document.createElement('div');
+    el.className='accordion '+(i===0?'open':'');
+    el.innerHTML=`<button class="acc-head"><span class="num">${String(i+1).padStart(2,'0')}</span><span>${s.icon}</span><span>${s.title}</span><span class="chev">›</span></button><div class="acc-body"></div>`;
+    const body=el.querySelector('.acc-body');
+    if(s.key==='swimwear')body.insertAdjacentHTML('beforeend','<div class="notice">Smart logic: one-piece / monokini silhouettes auto-disable Top structure and Bottom cut. Waistband, fabric, color and accessories remain available for all silhouettes.</div>');
+    s.groups.forEach(g=>{
+      const[name,opts,type,extra]=g;
+      body.insertAdjacentHTML('beforeend',`<div class="label">${name}</div>`);
+      const wrap=document.createElement('div');
+      wrap.className=type==='swatch'?'swatches':'chips';
+      wrap.dataset.section=s.key;wrap.dataset.group=name;
+      opts.forEach((o,idx)=>{
+        if(type==='swatch'){
+          const item=document.createElement('div');
+          item.className='swatch-wrap';item.dataset.option=o;
+          item.innerHTML=`<div class="swatch" title="${o}" style="background:${extra[idx]}"></div><span>${o.split(' ')[0]}</span>`;
+          item.querySelector('.swatch').onclick=()=>pick(s.key,name,o,type);
+          wrap.appendChild(item);
+        }else{
+          const b=document.createElement('button');
+          b.className='chip '+(extra==='warn'?'warn':'');
+          b.textContent=o;b.dataset.option=o;
+          b.onclick=()=>pick(s.key,name,o,type);
+          wrap.appendChild(b);
+        }
+      });
+      body.appendChild(wrap);
+    });
+    el.querySelector('.acc-head').onclick=()=>el.classList.toggle('open');
+    root.appendChild(el);
+  });
+  syncUI();
+}
+
+/* ── Core logic ── */
+function pick(section,group,opt,type){
+  if(isDisabled(section,group))return;
+  const multi=type==='multi';
+  state.selections[section][group]=state.selections[section][group]||[];
+  if(multi){const a=state.selections[section][group];a.includes(opt)?a.splice(a.indexOf(opt),1):a.push(opt);}
+  else{
+    state.selections[section][group]=[opt];
+    if(section==='swimwear'&&group==='Silhouette'&&onePieceSils.includes(opt)){
+      state.selections.swimwear['Bottom cut']=[];
+      state.selections.swimwear['Top structure']=[];
+    }
+  }
+  document.querySelectorAll('.qp').forEach(b=>b.classList.remove('active'));
+  syncUI();build();
+}
+function flat(section){return Object.entries(state.selections[section]||{}).flatMap(([k,v])=>(v||[]).map(x=>({group:k,val:x})));}
+function get(section,group){return(state.selections[section]?.[group]||[]).join(', ');}
+function isDisabled(section,group){
+  const sil=get('swimwear','Silhouette');
+  return section==='swimwear'&&(group==='Bottom cut'||group==='Top structure')&&onePieceSils.includes(sil);
+}
+function syncUI(){
+  document.querySelectorAll('.chip,.swatch').forEach(el=>el.classList.remove('sel'));
+  document.querySelectorAll('.chip,.swatch-wrap').forEach(el=>el.classList.remove('disabled'));
+  document.querySelectorAll('[data-section]').forEach(wrap=>{
+    const sec=wrap.dataset.section,grp=wrap.dataset.group;
+    const dis=isDisabled(sec,grp);
+    wrap.querySelectorAll('.chip,.swatch-wrap').forEach(el=>{
+      const opt=el.dataset.option;
+      const target=el.classList.contains('swatch-wrap')?el.querySelector('.swatch'):el;
+      if((state.selections[sec][grp]||[]).includes(opt))target.classList.add('sel');
+      if(dis)el.classList.add('disabled');
+    });
+  });
+}
+function sentence(parts){return parts.filter(Boolean).join(', ');}
+
+/* ── Prompt builder ── */
+function build(){
+  state.custom=document.getElementById('custom').value.trim();
+  const presetDNA=get('preset','Aesthetic DNA');
+
+  // Identity
+  const identity=sentence([
+    get('identity','Age range')&&`adult female fashion model, ${get('identity','Age range')}`,
+    get('identity','Ethnicity / heritage')&&`${get('identity','Ethnicity / heritage')} features`,
+    get('identity','Skin tone')&&`${get('identity','Skin tone')} skin tone`,
+    get('identity','Hair color')&&`${get('identity','Hair color')} hair`,
+    get('identity','Hair style')&&`${get('identity','Hair style')} hairstyle`,
+    get('identity','Body type')&&`${get('identity','Body type')} natural realistic proportions`,
+  ]);
+  const face=get('identity','Identity lock');
+  const expression=get('identity','Expression / visibility');
+  const faceLine=(face&&face!=='No face reference')
+    ?`Face consistency: ${face}; ${expression||'full adult face visible when composition allows'}; preserve adult identity, ethnicity-coded facial features, and realistic facial proportions while adapting wardrobe, pose, lighting, camera angle, and location.`
+    :(expression?`Expression and face visibility: ${expression}.`:'');
+
+  // Swimwear
+  const sil=get('swimwear','Silhouette');
+  const isOne=onePieceSils.includes(sil);
+  const top=isOne?'':get('swimwear','Top structure');
+  const bot=isOne?'':get('swimwear','Bottom cut');
+  const coverup=get('swimwear','Cover-ups');
+  const coverLine=coverup?`styled with ${coverup}`:'';
+  const wardrobe=sentence([sil,top,bot,get('swimwear','Structure details'),get('swimwear','Waistband & tie detail'),get('swimwear','Fabric / finish'),get('swimwear','Color palette'),get('swimwear','Print / pattern'),coverLine]);
+  const accessories=sentence([get('swimwear','Footwear'),get('swimwear','Jewelry')]);
+
+  // Environment
+  const environment=sentence([get('environment','Time of day'),get('environment','Location'),get('environment','Surface / interaction'),get('environment','Atmosphere')]);
+
+  // Pose & selfie
+  const selfieRaw=get('pose','Selfie mode');
+  const selfieMode=(selfieRaw&&selfieRaw!=='No selfie')?selfieRaw:'';
+  const selfieNote=selfieMode?`Selfie framing: ${selfieMode} — phone-held perspective, authentic self-photography composition.`:'';
+  const narrativeRaw=get('pose','Narrative tone');
+  const narrative=(narrativeRaw&&narrativeRaw!=='No narrative tone')?narrativeRaw:'';
+  const pose=sentence([get('pose','Body language'),get('pose','Energy'),narrative,selfieMode?selfieMode:'']);
+
+  // Physics
+  const physics=sentence([get('physics','Motion intensity'),get('physics','Wetness state'),get('physics','Wet detail'),get('physics','Skin realism')]);
+
+  // Lighting & comp
+  const lightcomp=sentence([get('lightcomp','Lighting setup'),get('lightcomp','Light quality'),get('lightcomp','Body emphasis'),get('lightcomp','Framing'),get('lightcomp','Composition logic')]);
+
+  // Rendering
+  const rendering=sentence([get('rendering','Camera / film feel'),get('rendering','Lens behavior'),get('rendering','Aspect ratio')]);
+
+  let positive='';
+  if(state.platform==='chatgpt'){
+    positive=`Create a professional luxury bikini swimwear fashion editorial photograph. Master direction: ${presetDNA||'custom tasteful luxury swimwear editorial'}. Subject: ${identity||'adult female fashion model with natural realistic proportions'}. ${faceLine} Swimwear and styling: ${wardrobe||'tasteful high-fashion swimwear with natural fabric behavior'}. ${accessories?`Accessories and footwear: ${accessories}. `:''}Environment: ${environment||'quiet premium resort/editorial setting with refined atmosphere'}. ${selfieNote} Pose and emotional tone: ${pose||'restrained editorial body language, relaxed shoulders, realistic posture'}. Motion, physics and wet system: ${physics||'natural soft-body realism, realistic skin texture, natural hand placement, coherent anatomy, realistic fabric behavior'}. ${state.custom?`Scene specifics: ${state.custom}. `:''}Lighting and composition: ${lightcomp||'soft diffused editorial lighting, clean framing, uncluttered negative space'}. Rendering style: ${rendering||'high-resolution photorealistic editorial finish with premium color grading'}. Keep it adult-only, tasteful fashion/editorial, non-explicit, no nudity, no sexual act, no fetish styling, no text, no watermark, no logo.`;
+  }else{
+    positive=`Generate a tasteful adult-only luxury bikini swimwear fashion editorial image.
+MASTER DIRECTION: ${presetDNA||'Custom tasteful luxury swimwear editorial'}.
+SUBJECT: ${identity||'Adult female fashion model with natural realistic proportions'}.
+FACE / IDENTITY: ${faceLine||'Create a consistent adult fashion model identity with realistic facial proportions.'}
+SWIMWEAR / STYLING: ${wardrobe||'Luxury swimwear, tasteful non-explicit resort/editorial styling, natural fabric behavior'}.${accessories?`\nACCESSORIES: ${accessories}.`:''}
+ENVIRONMENT: ${environment||'Quiet premium editorial setting, refined and understated'}.${selfieNote?`\nSELFIE MODE: ${selfieNote}`:''}
+POSE / EMOTION: ${pose||'Restrained editorial body language, relaxed shoulders, realistic posture'}.
+MOTION / PHYSICS / WET SYSTEM: ${physics||'Natural soft-body realism, realistic skin texture, natural hand placement, coherent anatomy, realistic fabric behavior'}.${state.custom?`\nSCENE SPECIFICS: ${state.custom}.`:''}
+LIGHTING / COMPOSITION: ${lightcomp||'Soft diffused editorial lighting, clean framing, uncluttered negative space'}.
+RENDERING: ${rendering||'High-resolution photorealistic editorial finish with premium color grading'}.
+SAFETY / TASTE: adult model only; fashion/editorial; non-explicit; no nudity; no sexual act; no fetish styling; no minors; no teen-coded appearance; no text, watermark, or logo.`;
+  }
+
+  const extra=flat('extraAvoid').map(x=>x.val.toLowerCase());
+  const neg=[...new Set([...HIDDEN_NEGATIVES,...extra])].join(', ');
+  document.getElementById('positive').textContent=positive;
+  document.getElementById('negative').textContent='Please avoid: '+neg+'.';
+
+  const complete=data.filter(s=>s.key!=='extraAvoid'&&flat(s.key).length>0).length;
+  document.getElementById('layerCount').textContent=`${complete}/8`;
+  document.getElementById('tokenCount').textContent=Math.ceil((positive+' '+neg).split(/\s+/).length*1.33);
+  document.getElementById('safetyScore').textContent=extra.length?'On+':'On';
+  document.getElementById('platformName').textContent=state.platform==='chatgpt'?'GPT':'Gemini';
+  renderProgress();
+  localStorage.setItem('bikini_prompt_v2_state',JSON.stringify(state));
+}
+
+function renderProgress(){
+  const p=document.getElementById('progress');p.innerHTML='';
+  data.forEach((s,i)=>{
+    const on=flat(s.key).length>0;
+    const label=s.key==='extraAvoid'?'Optional':(on?'SET':'EMPTY');
+    p.insertAdjacentHTML('beforeend',`<div class="layer ${on?'on':''}"><div style="font-size:13px">${String(i+1).padStart(2,'0')} · ${s.title}</div><div class="bar"><div class="fill"></div></div><div class="stat">${label}</div></div>`);
+  });
+}
+
+/* ── Slot management ── */
+function saveSlot(slot){
+  localStorage.setItem(`bikini_v2_slot_${slot}`,JSON.stringify({selections:JSON.parse(JSON.stringify(state.selections)),custom:state.custom,platform:state.platform}));
+  updateSlotBtns();
+}
+function loadSlot(slot){
+  try{
+    const saved=JSON.parse(localStorage.getItem(`bikini_v2_slot_${slot}`)||'null');
+    if(saved&&saved.selections){
+      state.platform=saved.platform||'chatgpt';
+      state.custom=saved.custom||'';
+      data.forEach(s=>state.selections[s.key]=saved.selections[s.key]||{});
+      document.getElementById('custom').value=state.custom;
+      const cg=document.getElementById('chatgpt'),gm=document.getElementById('gemini');
+      if(state.platform==='gemini'){gm.classList.add('active');cg.classList.remove('active');}
+      else{cg.classList.add('active');gm.classList.remove('active');}
+      document.querySelectorAll('.qp').forEach(b=>b.classList.remove('active'));
+      syncUI();build();
+    }
+  }catch(e){}
+}
+function updateSlotBtns(){
+  ['a','b','c'].forEach(s=>{
+    const btn=document.getElementById(`slot-${s}`);
+    if(btn)btn.classList.toggle('filled',!!localStorage.getItem(`bikini_v2_slot_${s}`));
+  });
+}
+
+/* ── Utility ── */
+function copyText(txt){
+  navigator.clipboard?.writeText(txt).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();});
+}
+function download(name,text){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+
+/* ── Events ── */
+document.addEventListener('click',e=>{if(e.target.matches('[data-copy]'))copyText(document.getElementById(e.target.dataset.copy).textContent);});
+document.getElementById('copyAll').onclick=()=>copyText('POSITIVE PROMPT\n'+document.getElementById('positive').textContent+'\n\nNEGATIVE PROMPT\n'+document.getElementById('negative').textContent);
+document.getElementById('downloadTxt').onclick=()=>download('bikini_prompt_v2.txt','POSITIVE PROMPT\n'+document.getElementById('positive').textContent+'\n\nNEGATIVE PROMPT\n'+document.getElementById('negative').textContent);
+document.getElementById('downloadJson').onclick=()=>download('bikini_prompt_v2.json',JSON.stringify(state,null,2));
+document.getElementById('reset').onclick=()=>{data.forEach(s=>state.selections[s.key]={});document.getElementById('custom').value='';document.querySelectorAll('.qp').forEach(b=>b.classList.remove('active'));syncUI();build();};
+document.getElementById('custom').oninput=build;
+document.getElementById('chatgpt').onclick=()=>{state.platform='chatgpt';document.getElementById('chatgpt').classList.add('active');document.getElementById('gemini').classList.remove('active');build();};
+document.getElementById('gemini').onclick=()=>{state.platform='gemini';document.getElementById('gemini').classList.add('active');document.getElementById('chatgpt').classList.remove('active');build();};
+['a','b','c'].forEach(slot=>{
+  document.getElementById(`slot-${slot}`).onclick=(e)=>{if(e.shiftKey)loadSlot(slot);else saveSlot(slot);};
+});
+
+/* ── Init ── */
+try{
+  const saved=JSON.parse(localStorage.getItem('bikini_prompt_v2_state')||'null');
+  if(saved&&saved.selections){Object.assign(state,saved);data.forEach(s=>state.selections[s.key]=state.selections[s.key]||{});}
+}catch(e){}
+renderQuickPresets();
+renderSections();
+document.getElementById(state.platform==='gemini'?'gemini':'chatgpt').click();
+updateSlotBtns();
+build();
+</script>
+</body>
+</html>

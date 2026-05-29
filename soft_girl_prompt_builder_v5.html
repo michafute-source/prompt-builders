@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Soft Girl Pambahay Prompt Builder — v5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf4ed;--panel:#fff8f2;--line:#e0cfc4;
+  --ink:#33201a;--muted:#8a6f65;
+  --terra:#b85c38;--terra-d:rgba(184,92,56,.14);--terra-b:rgba(184,92,56,.07);
+  --blush:#d4a0a8;--blush-d:rgba(212,160,168,.15);
+  --sage:#8fa87a;--sage-d:rgba(143,168,122,.13);
+  --violet:#9b7ec8;--violet-d:rgba(155,126,200,.13);
+  --shadow:0 20px 60px rgba(100,60,40,.1);
+  --r:16px;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --serif:'Lora',Georgia,serif;
+  --sans:'DM Sans',ui-sans-serif,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  color:var(--ink);font-family:var(--sans);font-weight:300;
+  background:var(--bg);
+  background-image:
+    radial-gradient(ellipse at 15% 0%,rgba(255,220,200,.7) 0%,transparent 45%),
+    radial-gradient(ellipse at 85% 100%,rgba(210,230,195,.4) 0%,transparent 42%);
+  min-height:100vh;
+}
+.app{display:grid;grid-template-columns:432px 1fr;min-height:100vh}
+
+/* ── LEFT SIDEBAR ── */
+.left{
+  border-right:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,250,245,.98),rgba(250,244,237,.99));
+  padding:20px 16px 40px;overflow-y:auto;max-height:100vh;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+}
+.left::-webkit-scrollbar{width:3px}
+.left::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.sidebar-header{
+  display:flex;gap:13px;align-items:flex-start;
+  margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--line);
+}
+.sidebar-glyph{font-size:24px;margin-top:1px;flex-shrink:0}
+.sidebar-title{
+  font-family:var(--serif);font-size:15.5px;font-weight:700;
+  color:var(--ink);line-height:1.25;margin-bottom:4px;
+}
+.sidebar-sub{font-size:11px;color:var(--muted);line-height:1.55}
+.badge{
+  display:inline-block;font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.1em;color:var(--terra);
+  border:1px solid rgba(184,92,56,.3);border-radius:4px;
+  padding:3px 6px;background:var(--terra-b);vertical-align:middle;margin-left:5px;
+}
+
+/* ACCORDION */
+.accordion{
+  border:1px solid var(--line);border-radius:13px;margin-bottom:7px;
+  background:rgba(255,255,255,.55);overflow:hidden;
+  transition:border-color .2s,box-shadow .2s;
+}
+.accordion:hover{border-color:rgba(184,92,56,.22);box-shadow:0 6px 20px rgba(100,60,40,.06)}
+.acc-head{
+  width:100%;border:0;background:transparent;color:var(--ink);
+  padding:11px 13px;display:flex;align-items:center;gap:9px;
+  cursor:pointer;text-align:left;transition:background .15s;
+}
+.acc-head:hover{background:rgba(184,92,56,.04)}
+.acc-num{
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.04em;
+  color:#fff;background:var(--terra);border-radius:4px;
+  padding:3px 6px;flex-shrink:0;
+}
+.acc-icon{font-size:13px;flex-shrink:0}
+.acc-title{font-size:13px;font-weight:500;color:var(--ink);flex:1}
+.acc-chev{color:var(--muted);font-size:14px;flex-shrink:0;transition:transform .22s;display:inline-block}
+.accordion.open .acc-chev{transform:rotate(90deg)}
+.acc-body{display:none;padding:13px 13px 16px;border-top:1px solid rgba(100,60,40,.08)}
+.accordion.open .acc-body{display:block}
+
+/* GROUP LABELS */
+.grp-label{
+  font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--terra);margin:13px 0 8px;
+}
+.grp-label:first-child{margin-top:0}
+.grp-label.sage{color:var(--sage)}
+.grp-label.violet{color:var(--violet)}
+.grp-label.muted{color:var(--muted)}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  font-family:var(--sans);font-size:12px;font-weight:400;
+  border:1px solid rgba(100,60,40,.14);background:rgba(255,255,255,.7);
+  color:var(--muted);border-radius:999px;padding:7px 11px;
+  cursor:pointer;transition:all .13s;line-height:1;
+}
+.chip:hover{border-color:rgba(184,92,56,.4);color:var(--ink);background:#fff;transform:translateY(-1px)}
+.chip.sel{border-color:var(--terra);background:var(--terra-d);color:var(--terra)}
+/* Selfie chips — dashed border, sage accent */
+.chip.selfie-chip{border-style:dashed;border-color:rgba(143,168,122,.4)}
+.chip.selfie-chip:hover{border-color:var(--sage);border-style:solid;background:rgba(143,168,122,.06);color:#4a6840}
+.chip.selfie-chip.sel{border-style:solid;border-color:var(--sage);background:var(--sage-d);color:#4a6840}
+/* Back/profile chips — violet accent */
+.chip.back-chip{border-style:dashed;border-color:rgba(155,126,200,.35)}
+.chip.back-chip:hover{border-color:var(--violet);border-style:solid;background:var(--violet-d);color:#5a3e8a}
+.chip.back-chip.sel{border-style:solid;border-color:var(--violet);background:var(--violet-d);color:#5a3e8a}
+
+/* ── RIGHT PANEL ── */
+.right{
+  padding:28px 32px 40px;overflow-y:auto;max-height:100vh;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+}
+.right::-webkit-scrollbar{width:3px}
+.right::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.right-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:22px;gap:16px;
+}
+.right-title{
+  font-family:var(--serif);font-style:italic;font-size:28px;font-weight:600;
+  color:var(--ink);line-height:1.15;
+}
+.right-sub{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5;max-width:460px}
+.platform-badge{
+  flex-shrink:0;font-family:var(--mono);font-size:10px;font-weight:700;
+  letter-spacing:.1em;color:var(--terra);border:1px solid rgba(184,92,56,.3);
+  border-radius:8px;padding:8px 14px;background:var(--terra-b);
+  white-space:nowrap;align-self:flex-start;margin-top:4px;
+}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.metric{
+  border:1px solid var(--line);border-radius:13px;padding:13px 14px;
+  background:rgba(255,255,255,.6);box-shadow:0 6px 18px rgba(100,60,40,.06);
+}
+.metric-val{
+  font-family:var(--mono);font-size:20px;font-weight:700;
+  color:var(--terra);line-height:1;margin-bottom:5px;
+}
+.metric-lbl{font-size:11px;color:var(--muted)}
+
+/* TOOLS */
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.tool{
+  font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;
+  border:1px solid var(--line);background:rgba(255,255,255,.6);
+  color:var(--muted);border-radius:8px;padding:9px 13px;cursor:pointer;transition:all .15s;
+}
+.tool:hover{border-color:var(--terra);color:var(--terra);background:var(--terra-b)}
+
+/* CARDS */
+.card{
+  border:1px solid var(--line);border-radius:var(--r);
+  background:linear-gradient(155deg,rgba(255,255,255,.72),rgba(250,244,237,.65));
+  box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;border-bottom:1px solid var(--line);
+}
+.card-title{
+  font-family:var(--mono);font-size:10.5px;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--terra);
+}
+.copy-btn{
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;
+  border:1px solid var(--line);background:rgba(255,255,255,.6);
+  color:var(--muted);border-radius:7px;padding:6px 10px;cursor:pointer;transition:all .15s;
+}
+.copy-btn:hover{border-color:var(--blush);color:#8b3e4a}
+.prompt-body{
+  padding:20px 22px 24px;
+  font-family:var(--serif);font-size:15.5px;line-height:1.73;
+  white-space:pre-wrap;color:var(--ink);
+}
+.card.neg .prompt-body{color:#8b3e4a;background:rgba(212,160,168,.1)}
+
+/* MAP */
+.map-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:14px}
+.map-node{
+  border:1px solid var(--line);border-radius:10px;padding:9px 4px;
+  text-align:center;font-size:9.5px;color:var(--muted);
+  background:rgba(255,255,255,.4);line-height:1.4;
+}
+.map-node.on{border-color:rgba(184,92,56,.5);background:var(--terra-b);color:var(--terra)}
+.assist-area{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+.assist-pill{
+  border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+  background:rgba(255,255,255,.5);font-size:12.5px;color:var(--muted);line-height:1.5;
+}
+.assist-pill strong{
+  font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--terra);display:inline-block;margin-right:5px;
+}
+.assist-pill.selfie-pill{border-color:rgba(143,168,122,.4);background:rgba(143,168,122,.07)}
+.assist-pill.selfie-pill strong{color:var(--sage)}
+.assist-pill.back-pill{border-color:rgba(155,126,200,.35);background:rgba(155,126,200,.06)}
+.assist-pill.back-pill strong{color:var(--violet)}
+
+/* CUSTOM NOTES */
+.custom-pad{padding:16px}
+.custom-pad textarea{
+  width:100%;min-height:88px;background:rgba(255,255,255,.5);
+  border:1px solid var(--line);border-radius:11px;color:var(--ink);
+  padding:12px 14px;font-family:var(--sans);font-size:13px;font-weight:300;
+  line-height:1.5;resize:vertical;transition:border-color .15s;
+}
+.custom-pad textarea:focus{outline:none;border-color:rgba(184,92,56,.38)}
+.custom-pad textarea::placeholder{color:var(--muted)}
+.hint{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.55}
+
+/* TOAST */
+.toast{
+  position:fixed;right:20px;bottom:20px;background:var(--ink);color:var(--bg);
+  border-radius:999px;padding:10px 17px;font-family:var(--mono);font-size:12px;
+  font-weight:700;letter-spacing:.06em;opacity:0;transform:translateY(8px);
+  transition:all .18s;pointer-events:none;z-index:999;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+  .app{grid-template-columns:1fr}
+  .left{max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .right{max-height:none}
+  .metrics{grid-template-columns:repeat(3,1fr)}
+  .map-grid{grid-template-columns:repeat(5,1fr)}
+}
+@media(max-width:600px){
+  .right{padding:18px}
+  .right-header{display:block}
+  .platform-badge{margin-top:12px;display:inline-block}
+  .map-grid{grid-template-columns:repeat(3,1fr)}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="left">
+  <div class="sidebar-header">
+    <div class="sidebar-glyph">✿</div>
+    <div>
+      <div class="sidebar-title">Soft Girl Pambahay Prompt Builder<span class="badge">v5</span></div>
+      <div class="sidebar-sub">Major pose overhaul: Standing, Seated, Reclined, Back & Profile, Activity, and Selfie groups now separate. Shot Distance added to Camera. 20 selfie poses including seated selfies and full post-shower / wet hair scenarios. Back & profile poses now violet-coded. Activity poses new.</div>
+    </div>
+  </div>
+  <div id="sections"></div>
+</aside>
+<main class="right">
+  <div class="right-header">
+    <div>
+      <div class="right-title">Tropical Soft Femininity Studio</div>
+      <div class="right-sub">Build adult-only photorealistic soft girl / pambahay images with candid phone-camera warmth. Selfie poses = dashed green chips. Back & profile poses = dashed violet chips.</div>
+    </div>
+    <div class="platform-badge">✦ ChatGPT</div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="metric-val" id="layerCount">0/9</div><div class="metric-lbl">modules active</div></div>
+    <div class="metric"><div class="metric-val" id="safetyScore">Base</div><div class="metric-lbl">restraint guard</div></div>
+    <div class="metric"><div class="metric-val" id="directorScore">Manual</div><div class="metric-lbl">direction mode</div></div>
+  </div>
+  <div class="tools">
+    <button class="tool" id="copyAll">Copy full package</button>
+    <button class="tool" id="downloadTxt">Download .txt</button>
+    <button class="tool" id="downloadJson">Download preset .json</button>
+    <button class="tool" id="resetAll">Reset all</button>
+  </div>
+  <section class="card">
+    <div class="card-head"><div class="card-title">Positive Prompt</div><button class="copy-btn" data-copy="positive">Copy</button></div>
+    <div class="prompt-body" id="positive"></div>
+  </section>
+  <section class="card neg">
+    <div class="card-head"><div class="card-title">Negative Prompt</div><button class="copy-btn" data-copy="negative">Copy</button></div>
+    <div class="prompt-body" id="negative"></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div class="card-title">Soft Girl Intelligence Map</div></div>
+    <div class="map-grid" id="map"></div>
+    <div class="assist-area" id="assist"></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div class="card-title">Custom Notes / Scene Specifics</div></div>
+    <div class="custom-pad">
+      <textarea id="custom" placeholder="Example: Iloilo wet market near the river, early morning, misty light through the tin roof, knotted tee and high-waisted shorts, casually looking at her phone while vendors set up around her…"></textarea>
+      <p class="hint">Add exact town/province, specific location details, clothing refinements, facial reference notes, or scene constraints. These fold directly into the prompt while preserving adult-only, tasteful, non-explicit framing.</p>
+    </div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast">Copied</div>
+<script>
+/* ─────────────────────────────────────────
+   PRESETS — 11 scenes + 3 new selfie/back/shower presets
+───────────────────────────────────────── */
+const presets={
+ 'Playful Morning Pambahay':{
+   tone:'Playful feminine warmth',aesthetic:'Tropical Domestic Realism',
+   clothing:'Light strappy camisole',bottoms:'Cotton pambahay shorts',
+   palette:'white, cream, and warm beige',indoorLoc:'Provincial Filipino bedroom',
+   lighting:'Humid morning window light',grade:'Natural tropical skin tones',
+   pose:'Sitting on bed edge with relaxed shoulders',expression:'Soft playful smile',
+   composition:'Off-center subject'
+ },
+ 'Quiet Romantic Bedroom':{
+   tone:'Quietly romantic',aesthetic:'Quiet Filipino Home',
+   clothing:'Oversized sleep shirt',bottoms:'Minimal cotton underwear as casual sleepwear',
+   palette:'blush pink and ivory',indoorLoc:'Suburban Filipino bedroom',
+   lighting:'Warm curtain-diffused afternoon light',grade:'Low-contrast warm photorealism',
+   pose:'Leaning on bedroom doorway',expression:'Quiet romantic gaze',
+   composition:'Off-center subject'
+ },
+ 'Rainy Provincial Afternoon':{
+   tone:'Rainy introspection',aesthetic:'Rainy Provincial Warmth',
+   clothing:'Loose cotton tank top',bottoms:'Drawstring lounge shorts',
+   palette:'washed gray and pale lavender',indoorLoc:'Simple tiled-floor bedroom with electric fan',
+   lighting:'Overcast monsoon window diffusion',grade:'Rainy muted gray warmth',
+   pose:'Knees tucked inward by window',expression:'Soft distant gaze',
+   composition:'Off-center subject'
+ },
+ 'Sari-Sari Soft Casual':{
+   tone:'Playful feminine warmth',aesthetic:'Warm Suburban Phone-Camera Realism',
+   clothing:'Ribbed tank top',bottoms:'Drawstring lounge shorts',
+   palette:'pastel peach and faded yellow',neighborhoodLoc:'Sari-sari store frontage in a quiet barangay',
+   lighting:'Late afternoon provincial sunlight',grade:'Warm beige domestic realism',
+   pose:'Leaning near counter or wall',expression:'Shy warm smile',
+   composition:'Natural eye-level composition'
+ },
+ 'Suburban Balcony Dusk':{
+   tone:'Quietly romantic',aesthetic:'Tropical Domestic Realism',
+   clothing:'Light strappy camisole',bottoms:'Cotton pambahay shorts',
+   palette:'dusty rose and cocoa',neighborhoodLoc:'Suburban balcony with clothesline',
+   lighting:'Tropical golden-hour haze',grade:'Warm beige domestic realism',
+   pose:'Standing by balcony rail',expression:'Calm affectionate expression',
+   composition:'Full-body casual framing'
+ },
+ 'Sleepy Electric Fan Room':{
+   tone:'Sleepy softness',aesthetic:'Quiet Filipino Home',
+   clothing:'Oversized white tee',bottoms:'Minimal cotton underwear as casual sleepwear',
+   palette:'white, cream, and warm beige',indoorLoc:'Simple tiled-floor bedroom with electric fan',
+   lighting:'Soft afternoon fan-room light',grade:'Low-contrast warm photorealism',
+   pose:'Seated on tiled floor beside bed',expression:'Sleepy relaxed expression',
+   composition:'Low-angle seated framing'
+ },
+ 'Wet Market Morning':{
+   tone:'Shy candid sweetness',aesthetic:'Tropical Domestic Realism',
+   clothing:'Knotted tee tied at the waist',bottoms:'High-waisted fitted shorts',
+   palette:'white, cream, and warm beige',marketLoc:'Provincial wet market stall',
+   lighting:'Humid morning window light',grade:'Natural tropical skin tones',
+   pose:'Standing with relaxed weight shift',expression:'Shy warm smile',
+   composition:'Natural eye-level composition'
+ },
+ 'Nipa Hut Beach Afternoon':{
+   tone:'Fresh morning calm',aesthetic:'Cebu Coastal Softness',
+   clothing:'Short flowy sando dress',palette:'soft sky blue and white',
+   beachLoc:'Nipa hut beach cottage interior — bamboo walls, banig mat',
+   lighting:'Soft coastal morning haze',grade:'Natural tropical skin tones',
+   pose:'Seated cross-legged on bed',expression:'Calm affectionate expression',
+   composition:'Gentle ¾ body shot'
+ },
+ 'Seawall Sunset':{
+   tone:'Quietly romantic',aesthetic:'Cebu Coastal Softness',
+   clothing:'Off-shoulder ruched top',bottoms:'Cut-off denim shorts',
+   palette:'dusty rose and cocoa',beachLoc:'Seaside seawall at sunset — fishing boats in background',
+   lighting:'Blue-hour beach ambient light',grade:'Warm beige domestic realism',
+   pose:'Standing with relaxed weight shift',expression:'Soft distant gaze',
+   composition:'Full-body casual framing'
+ },
+ 'Bathroom Mirror Selfie':{
+   tone:'Playful feminine warmth',aesthetic:'Warm Suburban Phone-Camera Realism',
+   clothing:'Knotted tee tied at the waist',bottoms:'High-waisted fitted shorts',
+   palette:'white, cream, and warm beige',indoorLoc:'Simple bathroom with tiled walls and mirror',
+   lighting:'Bathroom mirror light — overhead fluorescent',grade:'Clean daylight realism',
+   pose:'📱 Mirror selfie — full body, phone visible in reflection',
+   expression:'Soft playful smile',cameraMode:'Front-facing camera softness',
+   selfieAngle:'Mirror — full body, phone in reflection',
+   shotDistance:'Full body — head to toe',
+   composition:'Phone visible in mirror reflection'
+ },
+ 'Carinderia Girl':{
+   tone:'Shy candid sweetness',aesthetic:'2000s Digicam Domestic Warmth',
+   clothing:'Duster dress',palette:'faded floral pambahay tones',
+   marketLoc:'Carinderia / turo-turo counter',
+   lighting:'Fluorescent carinderia softness — warm overhead',grade:'2000s digicam warm wash',
+   pose:'Leaning near counter or wall',expression:'Shy warm smile',
+   cameraMode:'2000s digicam warm domestic',
+   composition:'Natural eye-level composition'
+ },
+ 'Post-Shower Bathroom Selfie':{
+   tone:'Playful feminine warmth',aesthetic:'Warm Suburban Phone-Camera Realism',
+   clothing:'Wrapped towel — post-shower look',
+   palette:'white, cream, and warm beige',indoorLoc:'Simple bathroom with tiled walls and mirror',
+   lighting:'Bathroom mirror light — overhead fluorescent',grade:'Clean daylight realism',
+   hair:'Wet hair fresh from shower',
+   pose:'📱 Bathroom selfie — towel wrapped around head, damp skin',
+   expression:'Soft playful smile',cameraMode:'Front-facing camera softness',
+   selfieAngle:'Mirror — close crop, overhead or front light',
+   shotDistance:'Mid-shot — waist to crown',
+   composition:'Phone visible in mirror reflection'
+ },
+ 'Over-the-Shoulder Back Look':{
+   tone:'Quietly romantic',aesthetic:'Tropical Domestic Realism',
+   clothing:'Oversized sleep shirt',bottoms:'Cotton pambahay shorts',
+   palette:'white, cream, and warm beige',indoorLoc:'Suburban Filipino bedroom',
+   lighting:'Warm curtain-diffused afternoon light',grade:'Low-contrast warm photorealism',
+   pose:'Three-quarter back — turned away, glancing over one shoulder',
+   expression:'Quiet romantic gaze',
+   shotDistance:'Three-quarter back — turned away, thigh to crown',
+   composition:'Off-center subject'
+ },
+ 'Seawall Back Profile':{
+   tone:'Quietly romantic',aesthetic:'Cebu Coastal Softness',
+   clothing:'Light strappy camisole',bottoms:'Cut-off denim shorts',
+   palette:'dusty rose and cocoa',beachLoc:'Seaside seawall at sunset — fishing boats in background',
+   lighting:'Tropical golden-hour haze',grade:'Warm beige domestic realism',
+   pose:'Full back view — standing, looking out to sea',
+   expression:'Soft distant gaze',
+   shotDistance:'Full body — head to toe',
+   composition:'Full-body casual framing'
+ }
+};
+
+/* ─────────────────────────────────────────
+   POSE GROUP ROUTING MAP
+───────────────────────────────────────── */
+const POSE_GROUP_MAP={
+  // Standing
+  'Standing with relaxed weight shift':'Standing Poses',
+  'Standing — relaxed weight shift, one hip slightly out':'Standing Poses',
+  'Standing — hands lightly in hair, looking down':'Standing Poses',
+  'Standing — one hand on hip, soft weight pop':'Standing Poses',
+  'Standing — arms raised in soft morning stretch':'Standing Poses',
+  'Standing — one arm on wall, glancing at camera':'Standing Poses',
+  'Standing near window — looking out, not at camera':'Standing Poses',
+  'Standing — holding fabric of top loosely at waist':'Standing Poses',
+  'Standing — mid-walk, candid freeze':'Standing Poses',
+  'Standing — barefoot on tiled floor, looking down':'Standing Poses',
+  'Standing — twisting slightly at waist, candid':'Standing Poses',
+  'Leaning on bedroom doorway':'Standing Poses',
+  'Leaning against wall — side profile, hip relaxed':'Standing Poses',
+  'Leaning near counter or wall':'Standing Poses',
+  'Standing by balcony rail':'Standing Poses',
+  'Arms loosely crossed, weight on one leg':'Standing Poses',
+  'Brushing hair behind ear — standing, candid':'Standing Poses',
+  'Over-the-shoulder glance — standing':'Standing Poses',
+  'Adjusting oversized shirt sleeve — standing':'Standing Poses',
+  'Walking slowly on quiet street':'Standing Poses',
+  // Seated
+  'Sitting on bed edge with relaxed shoulders':'Seated Poses',
+  'Seated cross-legged on bed':'Seated Poses',
+  'Knees tucked inward by window':'Seated Poses',
+  'Seated on tiled floor beside bed':'Seated Poses',
+  'Seated on floor — knees drawn up to chest':'Seated Poses',
+  'Seated on monobloc chair — legs tucked casually':'Seated Poses',
+  'Seated on steps — arms on knees, looking out':'Seated Poses',
+  'Seated at dresser — looking softly at mirror':'Seated Poses',
+  'Seated on bed edge — looking down at phone':'Seated Poses',
+  'Kneeling on bed — arms relaxed forward':'Seated Poses',
+  'Kneeling on tiled floor — casual, looking up':'Seated Poses',
+  // Reclined
+  'Lying on side — pillow hugged, soft expression':'Reclined Poses',
+  'Lying on back — looking up at ceiling, casual':'Reclined Poses',
+  'Propped on elbows — facing camera, relaxed':'Reclined Poses',
+  'Soft sleepy semi-recline — half-sitting, half-lying':'Reclined Poses',
+  // Back & Profile
+  'Three-quarter back — turned away, glancing over one shoulder':'Back & Profile Poses',
+  'Three-quarter back — one shoulder toward camera, face in profile':'Back & Profile Poses',
+  'Full back view — standing, looking down or away':'Back & Profile Poses',
+  'Full back view — standing, looking out to sea':'Back & Profile Poses',
+  'Back pose — leaning against wall, face in profile':'Back & Profile Poses',
+  'Walking away — slight back profile, candid':'Back & Profile Poses',
+  'Three-quarter back seated — twisted on chair or floor edge':'Back & Profile Poses',
+  'Back pose — hair pushed to one side, nape of neck visible':'Back & Profile Poses',
+  'Turned away at window — arms resting on sill':'Back & Profile Poses',
+  'Side profile standing — looking forward':'Back & Profile Poses',
+  'Side profile seated — looking toward light or window':'Back & Profile Poses',
+  // Activity
+  'Hanging laundry — reaching up, side profile':'Activity Poses',
+  'Eating or drinking — glancing at camera candidly':'Activity Poses',
+  'Scrolling phone — seated, looking down at screen':'Activity Poses',
+  'Looking in mirror — adjusting hair or clothing':'Activity Poses',
+  'Folding clothes — caught mid-action':'Activity Poses',
+  'Holding mug or drink casually — standing or seated':'Activity Poses',
+  'Soft sleepy morning stretch — arms raised':'Activity Poses',
+  // Selfie (📱 prefix)
+  '📱 Front camera — arm extended, slight downward angle':'Selfie Poses',
+  '📱 Mirror selfie — full body, phone visible in reflection':'Selfie Poses',
+  '📱 Bathroom mirror selfie — phone in frame, closer crop':'Selfie Poses',
+  '📱 Low front-camera — looking up softly into lens':'Selfie Poses',
+  '📱 High-angle front camera — tilted down from above':'Selfie Poses',
+  '📱 Pouty soft selfie — lips slightly parted, close crop':'Selfie Poses',
+  '📱 Seated cross-legged selfie — bed or floor, front camera':'Selfie Poses',
+  '📱 Seated on floor, back to bed — knees up, front camera':'Selfie Poses',
+  '📱 Seated at vanity mirror selfie — reflection visible':'Selfie Poses',
+  '📱 Seated on steps selfie — outdoor, arm extended':'Selfie Poses',
+  '📱 Seated on monobloc selfie — legs tucked, casual':'Selfie Poses',
+  '📱 Seated in bed, morning selfie — legs under blanket':'Selfie Poses',
+  '📱 Bathroom selfie — towel wrapped around head, damp skin':'Selfie Poses',
+  '📱 Bathroom selfie — patting hair dry with towel, mid-action':'Selfie Poses',
+  '📱 Bathroom selfie — holding towel to wet hair, one-handed':'Selfie Poses',
+  '📱 Post-shower selfie — foggy mirror edge, steam visible':'Selfie Poses',
+  '📱 Bathroom floor selfie — seated, tiled wall, damp hair':'Selfie Poses',
+  '📱 Vanity selfie — blow dryer in hand, hair mid-dry':'Selfie Poses',
+  '📱 Lying down selfie — on bed, camera held above':'Selfie Poses',
+  '📱 Propped on elbows selfie — casual bed framing':'Selfie Poses',
+};
+
+/* ─────────────────────────────────────────
+   SECTIONS — 9 modules
+───────────────────────────────────────── */
+const POSE_GROUPS=['Standing Poses','Seated Poses','Reclined Poses','Back & Profile Poses','Activity Poses','Selfie Poses'];
+
+const sections=[
+
+/* 01 */ {key:'direction',icon:'🌸',title:'Core Direction',groups:[
+  ['Master Preset',Object.keys(presets)],
+  ['Emotional Tone',['Playful feminine warmth','Quietly romantic','Cozy domestic comfort','Sleepy softness','Rainy introspection','Shy candid sweetness','Fresh morning calm','Soft summer errand energy','Introspective warmth','Comforting warmth']],
+  ['Aesthetic Style',['Tropical Domestic Realism','Cebu Coastal Softness','Rainy Provincial Warmth','2000s Digicam Domestic Warmth','Warm Suburban Phone-Camera Realism','Provincial Morning Film Still','Quiet Filipino Home','Korean Slice-of-Life Realism']],
+  ['Scene Discipline',['low-clutter domestic realism','soft natural color palette','non-glam everyday beauty','lived-in but clean environment','modest sensuality through mood only','no luxury resort drift','no influencer baddie styling'],'multi']
+]},
+
+/* 02 */ {key:'model',icon:'👤',title:'Model & Identity',groups:[
+  ['Age Category',['Early 20s','Mid 20s','Late 20s','Early 30s','Mid 30s','Late 30s']],
+  ['Filipina Features',['Filipina features','Morena Filipina features','Fair-skinned Filipina features','Chinita Filipina features','Bisaya provincial softness','Tagalog suburban softness','Ilongga soft features','Mixed Southeast Asian Filipina features']],
+  ['Body Proportions',['Slim & petite realistic proportions','Slim natural proportions','Soft curvy realistic proportions','Hourglass natural proportions','Average everyday realistic proportions','Athletic-soft realistic proportions']],
+  ['Hair',[
+    'Jet black long straight hair','Dark brown loose waves','Messy bun','Low ponytail',
+    'Shoulder-length natural hair','Soft curtain bangs','Air-dried slightly messy hair',
+    'Wet hair fresh from shower','Hair damp and towel-dried — still slightly wet',
+    'Messy just-washed hair — not yet brushed','Half-dry hair with natural wave',
+    'Hair wrapped in towel on head'
+  ]],
+  ['Face Integrity',['adult-only clarity','avoid ethnicity drift','preserve realistic facial proportions','full face visible'],'multi'],
+  ['Model Continuity',['No face reference — fresh each render','Soft consistency — hairstyle and proportions only','Medium consistency — face match across set','Strong identity lock — full consistency','Use uploaded reference image','Preserve face from previous image']]
+]},
+
+/* 03 */ {key:'wardrobe',icon:'👚',title:'Wardrobe & Fabric',groups:[
+  ['Main Clothing',[
+    'Light strappy camisole','Ribbed tank top','Loose cotton tank top',
+    'Oversized white tee','Oversized sleep shirt','Soft pajama top',
+    'Thin cardigan over camisole','Linen cover shirt',
+    'Form-fitting ribbed crop top','Off-shoulder ruched top',
+    'Knotted tee tied at the waist','Wrap tie-front top',
+    'Fitted scoop-neck tank top','Spaghetti strap mini dress',
+    'Short flowy sando dress','Duster dress',
+    'Simple cotton bralette under open loose shirt',
+    'Wrapped towel — post-shower look'
+  ]],
+  ['Bottoms',[
+    'Cotton pambahay shorts','Drawstring lounge shorts','Soft pajama shorts',
+    'Loose dolphin shorts','Relaxed cotton boyshorts','Biker shorts',
+    'High-waisted fitted shorts','Cut-off denim shorts',
+    'Flowy wrap skirt','Short flowy skirt','Relaxed house skirt',
+    'Light pajama pants','Minimal cotton underwear as casual sleepwear'
+  ]],
+  ['Fabric Type',['breathable cotton','ribbed cotton','soft jersey','cotton/modal softness','washed cotton','thin pambahay fabric','light linen-cotton blend','worn-in sleepwear cotton','soft knit texture']],
+  ['Color Palette',['white, cream, and warm beige','blush pink and ivory','pastel peach and faded yellow','muted sage and cream','soft sky blue and white','washed gray and pale lavender','morena-friendly earth neutrals','dusty rose and cocoa','simple white cotton basics','faded floral pambahay tones']],
+  ['Coverage & Style',['comfortable lounge coverage','casual sleepwear coverage','non-explicit domestic styling','breathable tropical comfort','subtle feminine fit','form-fitting but tasteful','midriff visible but non-explicit','not lingerie-focused'],'multi']
+]},
+
+/* 04 */ {key:'styling',icon:'💄',title:'Styling & Beauty',groups:[
+  ['Makeup',['almost no makeup','bare skin realism','soft lip tint only','natural brows','subtle natural blush','freshly washed face','humid skin sheen','dewy fresh skin']],
+  ['Accessories',[
+    'no accessories','tiny stud earrings','simple thin necklace','hair clip','scrunchie',
+    'soft towel on shoulder',
+    // Post-shower / routine
+    'towel wrapped around head','hair dryer in hand',
+    'face cloth or cotton pad held','skincare bottle in hand','toothbrush in hand',
+    // Everyday
+    'iced coffee cup','ceramic mug in hand','phone in hand — selfie mode',
+    'small woven bag','slippers / house sandals','sunglasses pushed up on head'
+  ],'multi'],
+  ['Beauty Realism',['soft flyaway hair','no heavy contour','no influencer glam','natural brow texture','freshly washed face aesthetic','no false lash definition','effortless everyday look','damp hair texture','natural oil-skin shine','wet hair strands clinging to face or neck'],'multi']
+]},
+
+/* 05 */ {key:'location',icon:'📍',title:'Location',groups:[
+  ['Home & Domestic',[
+    'Provincial Filipino bedroom','Suburban Filipino bedroom',
+    'Simple tiled-floor bedroom with electric fan','Capiz-window bedroom',
+    'Bedroom with floral curtains','Small apartment bedroom',
+    'Boarding house room — single bed, small desk, electric fan',
+    'Sala / living room with monobloc chairs and TV',
+    'Dirty kitchen / open-air outdoor kitchen area',
+    'Simple bathroom with tiled walls and mirror',
+    'Warm kitchen doorway','Front porch of a Filipino home','Rooftop laundry area'
+  ]],
+  ['Neighborhood & Street',[
+    'Sari-sari store frontage in a quiet barangay',
+    'Subdivision street at golden hour',
+    'Tricycle sidecar — wind-blown, golden light',
+    'Covered waiting shed / bus stop — rain-wet road behind',
+    'Barangay basketball court at dusk',
+    'Suburban balcony with clothesline',
+    'Quiet barangay road after rain',
+    'Roadside tindahan / local convenience store',
+    'Small beauty salon or barbershop waiting area',
+    'Jeepney interior or stop'
+  ]],
+  ['Market & Community',[
+    'Provincial wet market stall',
+    'Palengke / public market entrance — morning crowd',
+    'Carinderia / turo-turo counter',
+    'Provincial roadside bakery',
+    'Small internet café — fluorescent, warm glow',
+    'Church steps or facade — after Sunday mass',
+    'Town plaza / barangay gazebo — old tiles, warm afternoon',
+    'School corridor or covered walkway',
+    'Tricycle terminal at dusk',
+    'Bus or van terminal waiting area — corrugated roof'
+  ]],
+  ['Beach & Coast',[
+    'Nipa hut beach cottage interior — bamboo walls, banig mat',
+    'Shallow barangay beach shoreline — not a resort',
+    'Beachside carinderia / eatery — plastic tables, waves in background',
+    'Bamboo raft or bangka fishing boat',
+    'Seaside seawall at sunset — fishing boats in background',
+    'Rock pool or tidal flat — coastal morning',
+    'Small Philippine seaside town walkway',
+    'Beach resort outdoor shower — post-swim candid',
+    'Provincial seaside chapel or roadside cross'
+  ]],
+  ['Nature & Rural',[
+    'Coconut grove path — dappled tropical light',
+    'Banana plantation edge — large leaves, humid green',
+    'Mountain barangay road — cool morning mist',
+    'Rice field footpath — golden hour',
+    'Provincial river or creek bridge — mossy railings',
+    'Bahay-kubo or nipa hut — provincial garden',
+    'Provincial waterfalls base — soft mist light',
+    'Farm or garden walkway — provincial morning'
+  ]],
+  ['Scene Details',[
+    'electric fan','floral bedsheets','thin curtains','capiz window light',
+    'tiled floor','wooden cabinet','laundry basket','plastic monobloc chair',
+    'mosquito net folded aside','family-home realism','slightly imperfect room details',
+    'potted plants at entrance','painted concrete walls','tricycle in background',
+    'tin roof texture','warm street dust','rain-wet concrete','provincial afternoon quiet',
+    'hanging laundry','sari-sari signage without readable text',
+    'bamboo walls and banig mat','fishing boats in background','coconut palms',
+    'humid morning mist','soft neighborhood clutter','vendors and produce in background',
+    // Post-shower / bathroom scene details
+    'foggy bathroom mirror','steam visible in background',
+    'water droplets on bathroom mirror tiles',
+    'hair dryer on bathroom counter','towel on bathroom floor',
+    'bathroom shelf with skincare products','open bathroom cabinet'
+  ],'multi']
+]},
+
+/* 06 — MAJOR RESTRUCTURE: 6 separate pose groups + expression + body language */
+{key:'pose',icon:'🕊️',title:'Pose & Expression',groups:[
+
+  // ── STANDING (terra chips) ──
+  ['Standing Poses',[
+    'Standing — relaxed weight shift, one hip slightly out',
+    'Standing — hands lightly in hair, looking down',
+    'Standing — one hand on hip, soft weight pop',
+    'Standing — arms raised in soft morning stretch',
+    'Standing — one arm on wall, glancing at camera',
+    'Standing near window — looking out, not at camera',
+    'Standing — holding fabric of top loosely at waist',
+    'Standing — mid-walk, candid freeze',
+    'Standing — barefoot on tiled floor, looking down',
+    'Standing — twisting slightly at waist, candid',
+    'Leaning on bedroom doorway',
+    'Leaning against wall — side profile, hip relaxed',
+    'Leaning near counter or wall',
+    'Standing by balcony rail',
+    'Arms loosely crossed, weight on one leg',
+    'Brushing hair behind ear — standing, candid',
+    'Over-the-shoulder glance — standing',
+    'Adjusting oversized shirt sleeve — standing',
+    'Walking slowly on quiet street'
+  ]],
+
+  // ── SEATED (terra chips) ──
+  ['Seated Poses',[
+    'Sitting on bed edge with relaxed shoulders',
+    'Seated cross-legged on bed',
+    'Knees tucked inward by window',
+    'Seated on tiled floor beside bed',
+    'Seated on floor — knees drawn up to chest',
+    'Seated on monobloc chair — legs tucked casually',
+    'Seated on steps — arms on knees, looking out',
+    'Seated at dresser — looking softly at mirror',
+    'Seated on bed edge — looking down at phone',
+    'Kneeling on bed — arms relaxed forward',
+    'Kneeling on tiled floor — casual, looking up'
+  ]],
+
+  // ── RECLINED (terra chips) ──
+  ['Reclined Poses',[
+    'Lying on side — pillow hugged, soft expression',
+    'Lying on back — looking up at ceiling, casual',
+    'Propped on elbows — facing camera, relaxed',
+    'Soft sleepy semi-recline — half-sitting, half-lying'
+  ]],
+
+  // ── BACK & PROFILE (violet chips) ──
+  ['Back & Profile Poses',[
+    'Three-quarter back — turned away, glancing over one shoulder',
+    'Three-quarter back — one shoulder toward camera, face in profile',
+    'Full back view — standing, looking down or away',
+    'Full back view — standing, looking out to sea',
+    'Back pose — leaning against wall, face in profile',
+    'Walking away — slight back profile, candid',
+    'Three-quarter back seated — twisted on chair or floor edge',
+    'Back pose — hair pushed to one side, nape of neck visible',
+    'Turned away at window — arms resting on sill',
+    'Side profile standing — looking forward',
+    'Side profile seated — looking toward light or window'
+  ],'single','back'],
+
+  // ── ACTIVITY (terra chips) ──
+  ['Activity Poses',[
+    'Hanging laundry — reaching up, side profile',
+    'Eating or drinking — glancing at camera candidly',
+    'Scrolling phone — seated, looking down at screen',
+    'Looking in mirror — adjusting hair or clothing',
+    'Folding clothes — caught mid-action',
+    'Holding mug or drink casually — standing or seated',
+    'Soft sleepy morning stretch — arms raised'
+  ]],
+
+  // ── SELFIE (sage dashed chips) ──
+  ['Selfie Poses',[
+    // Standing selfies
+    '📱 Front camera — arm extended, slight downward angle',
+    '📱 Mirror selfie — full body, phone visible in reflection',
+    '📱 Bathroom mirror selfie — phone in frame, closer crop',
+    '📱 Low front-camera — looking up softly into lens',
+    '📱 High-angle front camera — tilted down from above',
+    '📱 Pouty soft selfie — lips slightly parted, close crop',
+    // Seated selfies
+    '📱 Seated cross-legged selfie — bed or floor, front camera',
+    '📱 Seated on floor, back to bed — knees up, front camera',
+    '📱 Seated at vanity mirror selfie — reflection visible',
+    '📱 Seated on steps selfie — outdoor, arm extended',
+    '📱 Seated on monobloc selfie — legs tucked, casual',
+    '📱 Seated in bed, morning selfie — legs under blanket',
+    // Post-shower / bathroom selfies
+    '📱 Bathroom selfie — towel wrapped around head, damp skin',
+    '📱 Bathroom selfie — patting hair dry with towel, mid-action',
+    '📱 Bathroom selfie — holding towel to wet hair, one-handed',
+    '📱 Post-shower selfie — foggy mirror edge, steam visible',
+    '📱 Bathroom floor selfie — seated, tiled wall, damp hair',
+    '📱 Vanity selfie — blow dryer in hand, hair mid-dry',
+    // Horizontal selfies
+    '📱 Lying down selfie — on bed, camera held above',
+    '📱 Propped on elbows selfie — casual bed framing'
+  ],'single','selfie'],
+
+  ['Expression',[
+    'Soft playful smile','Shy warm smile','Quiet romantic gaze',
+    'Sleepy relaxed expression','Looking away softly','Gentle candid laugh',
+    'Calm affectionate expression','Soft distant gaze',
+    'Pouty soft selfie expression','Soft smize — eyes doing the smiling'
+  ]],
+  ['Body Language',[
+    'non-performative body language','natural shoulder asymmetry',
+    'realistic weight distribution','relaxed belly compression when seated',
+    'unposed candid realism','casual spine curve','no plastic-doll stillness',
+    'editorial but anatomically plausible'
+  ],'multi']
+]},
+
+/* 07 */ {key:'lighting',icon:'☀️',title:'Lighting & Atmosphere',groups:[
+  ['Lighting',[
+    'Humid morning window light','Warm curtain-diffused afternoon light',
+    'Overcast monsoon window diffusion','Tropical golden-hour haze',
+    'Soft afternoon fan-room light','Late afternoon provincial sunlight',
+    'Soft coastal morning haze','Fluorescent carinderia softness — warm overhead',
+    'Rainy-day gray daylight','Warm kitchen doorway light',
+    'Bathroom mirror light — overhead fluorescent',
+    'Blue-hour beach ambient light','Dappled coconut grove light',
+    'Wet market morning — diffused tin-roof light',
+    'Steam-diffused bathroom ambient — soft warm fog'
+  ]],
+  ['Color Grade',[
+    'Low-contrast warm photorealism','Soft pastel domestic grade',
+    'Natural tropical skin tones','Muted provincial warmth',
+    'Gentle film-like softness','Clean daylight realism',
+    'Rainy muted gray warmth','Warm beige domestic realism',
+    '2000s digicam warm wash','Slightly overexposed phone highlight blowout'
+  ]],
+  ['Atmosphere',[
+    'humid tropical air','soft natural haze','slight film grain',
+    'realistic indoor shadows','gentle background bokeh','no harsh contrast',
+    'calm negative space','lived-in domestic warmth','phone-camera natural noise',
+    'subtle chromatic aberration','rain mist softness','golden coastal haze',
+    'wet market morning steam','bathroom steam softness','foggy mirror atmosphere'
+  ],'multi'],
+  ['Skin Realism',[
+    'natural skin texture','visible pores','natural under-eye texture','humid skin sheen',
+    'no airbrushed perfection','subtle asymmetry','realistic collarbone visibility',
+    'soft-body realism','minor everyday imperfections','natural oil-skin shine',
+    'post-shower dewy skin sheen','damp skin realism — not sweaty'
+  ],'multi']
+]},
+
+/* 08 — UPDATED: Shot Distance added as first group; Selfie Framing → Selfie Angle (camera angles only) */
+{key:'phonecam',icon:'📱',title:'Phone Camera & Framing',groups:[
+  // NEW: Shot Distance
+  ['Shot Distance',[
+    'Beauty close-up — face & collarbones only',
+    'Chest-up crop — top of chest to crown',
+    'Mid-shot — waist to crown',
+    'Three-quarter front — thigh to crown',
+    'Three-quarter back — turned away, thigh to crown',
+    'Full body — head to toe',
+    'Full body — wide, subject small in scene',
+    'Detail / fabric — garment or hair close-up',
+    'Overhead / top-down — lying or seated below',
+    'Environmental wide — model integrated into scene'
+  ]],
+  ['Camera Mode',[
+    'Phone-camera candid realism','2000s digicam warm domestic',
+    'Portrait mode soft blur — phone native',
+    'Slightly overexposed highlights — phone HDR',
+    'Low-light phone grain — indoor fluorescent',
+    'Front-facing camera softness'
+  ]],
+  // Refined to camera angles only (body pose lives in §06 Selfie Poses)
+  ['Selfie Angle',[
+    'Standard front-camera — arm extended, slight down angle',
+    'High-angle — camera above, tilted slightly down',
+    'Low-angle — camera held below, looking up softly',
+    'Eye-level — direct and natural',
+    'Overhead — camera held directly above subject',
+    'Third-person candid — as if taken by someone nearby',
+    'Side-angle — camera at 45° from subject',
+    'Mirror — full body, phone in reflection',
+    'Mirror — close crop, overhead or front light'
+  ]],
+  ['Aspect Ratio',['9:16 vertical — default phone','4:5 portrait','1:1 social crop','3:4 standard phone']],
+  ['Phone Lens Feel',[
+    'Wide natural phone perspective — no distortion',
+    'Slight handheld motion softness','Natural phone depth-of-field',
+    'Soft portrait mode blur on background','Slight vignette at frame edges',
+    'Natural front-camera slight softness','No professional lens compression'
+  ],'multi'],
+  ['Composition',[
+    'Full-body casual framing','Off-center subject','Low-angle seated framing',
+    'Doorway or frame within frame','Natural eye-level composition',
+    'Gentle ¾ body shot','Selfie arm visible at frame edge',
+    'Phone visible in mirror reflection',
+    'Over-the-shoulder environmental framing',
+    'Subject filling lower third of frame'
+  ]],
+  ['Frame Cleanliness',[
+    'minimal visual noise','soft background clutter only','no readable text',
+    'keep face unobstructed','avoid crotch-focused framing',
+    'avoid cleavage-focused framing','avoid butt-focused framing',
+    'preserve tasteful distance'
+  ],'multi']
+]},
+
+/* 09 */ {key:'guard',icon:'🛡️',title:'Content Guard',groups:[
+  ['Guard Level',[
+    'Base — standard safety layer',
+    'Enhanced — comfort and clarity guard',
+    'Maximum — full domestic lockdown'
+  ]],
+  ['Anti-Drift',[
+    'avoid Instagram baddie styling','avoid glamour lingerie drift',
+    'avoid boudoir posing','avoid exaggerated seduction',
+    'avoid pornographic framing','avoid fetish framing',
+    'avoid teen-coded appearance','avoid doll-like face',
+    'avoid plastic skin','avoid unrealistic curves'
+  ],'multi'],
+  ['Avoid Quality Issues',[
+    'bad anatomy','deformed hands','extra fingers','distorted face',
+    'uncanny eyes','plastic skin','over-smoothed skin',
+    'low quality','blurry','watermark','text','logo','AI artifacts'
+  ],'multi'],
+  ['Avoid Sexualized Drift',[
+    'nudity','see-through clothing','explicit anatomy','sexual act',
+    'pornographic framing','fetishwear','voyeuristic camera angle',
+    'upskirt framing','bedroom erotica framing','minor','teen-coded',
+    'age ambiguity','exaggerated cleavage focus','thong focus'
+  ],'multi']
+]}
+
+];
+
+/* ─────────────────────────────────────────
+   LOCATION GROUPS (for mutex)
+───────────────────────────────────────── */
+const LOCATION_GROUPS=['Home & Domestic','Neighborhood & Street','Market & Community','Beach & Coast','Nature & Rural'];
+
+/* ─────────────────────────────────────────
+   STATE
+───────────────────────────────────────── */
+const state={selections:{},custom:''};
+sections.forEach(s=>state.selections[s.key]={});
+
+/* ─────────────────────────────────────────
+   RENDER
+───────────────────────────────────────── */
+function render(){
+  const root=document.getElementById('sections');
+  root.innerHTML='';
+  sections.forEach((s,i)=>{
+    const el=document.createElement('div');
+    el.className='accordion'+(i<3?' open':'');
+    el.innerHTML=`<button class="acc-head">
+      <span class="acc-num">${String(i+1).padStart(2,'0')}</span>
+      <span class="acc-icon">${s.icon}</span>
+      <span class="acc-title">${s.title}</span>
+      <span class="acc-chev">›</span>
+    </button><div class="acc-body"></div>`;
+    const body=el.querySelector('.acc-body');
+
+    s.groups.forEach(g=>{
+      const[name,opts,type,style]=g;
+      // Label color: sage for selfie groups, violet for back/profile
+      const isSelfieGrp=style==='selfie';
+      const isBackGrp=style==='back';
+      const lblClass=isSelfieGrp?'grp-label sage':isBackGrp?'grp-label violet':'grp-label';
+      body.insertAdjacentHTML('beforeend',`<div class="${lblClass}">${name}</div>`);
+      const wrap=document.createElement('div');
+      wrap.className='chips';
+      opts.forEach(o=>{
+        const b=document.createElement('button');
+        // Chip style: selfie group → sage dashed; back group → violet dashed; emoji prefix → sage dashed
+        const isSelfieEmoji=o.startsWith('📱');
+        if(isSelfieGrp||isSelfieEmoji)b.className='chip selfie-chip';
+        else if(isBackGrp)b.className='chip back-chip';
+        else b.className='chip';
+        b.textContent=o;
+        b.onclick=()=>pick(s.key,name,o,type);
+        wrap.appendChild(b);
+      });
+      body.appendChild(wrap);
+    });
+
+    el.querySelector('.acc-head').onclick=()=>el.classList.toggle('open');
+    root.appendChild(el);
+  });
+  sync();build();
+}
+
+/* ─────────────────────────────────────────
+   PICK
+───────────────────────────────────────── */
+function pick(section,group,opt,type){
+  const multi=type==='multi';
+  const cur=state.selections[section][group]||[];
+  if(multi){
+    cur.includes(opt)?cur.splice(cur.indexOf(opt),1):cur.push(opt);
+    state.selections[section][group]=cur;
+  }else{
+    // Location mutex
+    if(section==='location'&&LOCATION_GROUPS.includes(group)){
+      LOCATION_GROUPS.forEach(g=>{if(g!==group)state.selections['location'][g]=[];});
+    }
+    // Pose mutex: selecting a pose clears all other pose groups
+    if(section==='pose'&&POSE_GROUPS.includes(group)){
+      POSE_GROUPS.forEach(g=>{if(g!==group)state.selections['pose'][g]=[];});
+    }
+    state.selections[section][group]=[opt];
+    if(section==='direction'&&group==='Master Preset')applyPreset(opt);
+  }
+  sync();build();
+}
+
+/* ─────────────────────────────────────────
+   PRESET ROUTING
+───────────────────────────────────────── */
+function applyPreset(name){
+  const p=presets[name];if(!p)return;
+
+  // Direction
+  if(p.tone)set('direction','Emotional Tone',p.tone);
+  if(p.aesthetic)set('direction','Aesthetic Style',p.aesthetic);
+
+  // Wardrobe
+  if(p.clothing)set('wardrobe','Main Clothing',p.clothing);
+  if(p.bottoms)set('wardrobe','Bottoms',p.bottoms);
+  if(p.fabric)set('wardrobe','Fabric Type',p.fabric);
+  if(p.palette)set('wardrobe','Color Palette',p.palette);
+
+  // Model (post-shower presets can set hair directly)
+  if(p.hair)set('model','Hair',p.hair);
+
+  // Styling default
+  set('styling','Makeup','almost no makeup');
+
+  // Pose — route to correct group via POSE_GROUP_MAP
+  if(p.pose){
+    POSE_GROUPS.forEach(g=>state.selections['pose'][g]=[]);
+    const grp=POSE_GROUP_MAP[p.pose]||'Standing Poses';
+    set('pose',grp,p.pose);
+  }
+  if(p.expression)set('pose','Expression',p.expression);
+
+  // Location
+  LOCATION_GROUPS.forEach(g=>state.selections['location'][g]=[]);
+  if(p.indoorLoc)set('location','Home & Domestic',p.indoorLoc);
+  else if(p.neighborhoodLoc)set('location','Neighborhood & Street',p.neighborhoodLoc);
+  else if(p.marketLoc)set('location','Market & Community',p.marketLoc);
+  else if(p.beachLoc)set('location','Beach & Coast',p.beachLoc);
+  else if(p.natureLoc)set('location','Nature & Rural',p.natureLoc);
+
+  // Lighting
+  if(p.lighting)set('lighting','Lighting',p.lighting);
+  if(p.grade)set('lighting','Color Grade',p.grade);
+
+  // Camera — updated group names
+  if(p.cameraMode)set('phonecam','Camera Mode',p.cameraMode);
+  if(p.selfieAngle)set('phonecam','Selfie Angle',p.selfieAngle);
+  if(p.shotDistance)set('phonecam','Shot Distance',p.shotDistance);
+  if(p.composition)set('phonecam','Composition',p.composition);
+}
+
+/* ─────────────────────────────────────────
+   HELPERS
+───────────────────────────────────────── */
+function set(sec,grp,val){state.selections[sec][grp]=[val];}
+function get(sec,grp){return(state.selections[sec][grp]||[]).join(', ')}
+function flat(sec){
+  return Object.entries(state.selections[sec])
+    .flatMap(([g,v])=>(v||[]).map(val=>({g,val})));
+}
+function getActiveLocation(){
+  for(const g of LOCATION_GROUPS){
+    const v=state.selections['location'][g]||[];
+    if(v.length)return v[0];
+  }
+  return'';
+}
+function cleanOpt(v){return v.replace(/^📱\s*/,'');}
+function getActivePose(){
+  for(const g of POSE_GROUPS){
+    const v=(state.selections['pose'][g]||[]);
+    if(v.length)return{group:g,val:v[0]};
+  }
+  return null;
+}
+
+/* ─────────────────────────────────────────
+   SYNC
+───────────────────────────────────────── */
+function sync(){
+  document.querySelectorAll('.chip').forEach(b=>b.classList.remove('sel'));
+  document.querySelectorAll('.accordion').forEach((acc,si)=>{
+    const s=sections[si];if(!s)return;
+    let gi=0;
+    acc.querySelectorAll('.chips').forEach(wrap=>{
+      const g=s.groups[gi++];if(!g)return;
+      wrap.querySelectorAll('.chip').forEach((b,idx)=>{
+        if((state.selections[s.key][g[0]]||[]).includes(g[1][idx]))
+          b.classList.add('sel');
+      });
+    });
+  });
+}
+
+/* ─────────────────────────────────────────
+   INTELLIGENT ADDITIONS
+───────────────────────────────────────── */
+function intelligentAdditions(){
+  const add=[];
+  const tone=get('direction','Emotional Tone');
+  const clothing=(get('wardrobe','Main Clothing')+' '+get('wardrobe','Bottoms')).toLowerCase();
+  const activeLocation=getActiveLocation().toLowerCase();
+  const cameraMode=get('phonecam','Camera Mode').toLowerCase();
+  const selfieAngle=get('phonecam','Selfie Angle');
+  const selfiePos=get('pose','Selfie Poses');
+  const backPos=get('pose','Back & Profile Poses');
+  const hairStyle=get('model','Hair').toLowerCase();
+  const isSelfie=!!(selfieAngle||selfiePos);
+  const isPostShower=!!(
+    selfiePos.match(/towel|shower|damp|blow.?dry|foggy|steam/i)||
+    hairStyle.match(/wet hair|towel-dried|just-washed|half-dry|wrapped in towel/i)||
+    clothing.match(/towel|post-shower/i)
+  );
+  const isBack=!!backPos;
+  const shotDist=get('phonecam','Shot Distance').toLowerCase();
+
+  // Tone auto-directions
+  if(tone.includes('Playful'))
+    add.push({text:'Auto direction: brighten the expression, keep the pose candid and relaxed, preserve warm feminine energy without turning it into influencer glam.'});
+  if(tone.includes('Quietly romantic'))
+    add.push({text:'Auto direction: soften eye contact, use warmer light, emphasize emotional intimacy over body-display behavior.'});
+  if(tone.includes('Rainy')||tone.includes('Introspective')||get('lighting','Lighting').includes('monsoon'))
+    add.push({text:'Auto direction: muted color palette, window-side softness, introspective body language, realistic rainy-day shadows.'});
+  if(tone.includes('Sleepy')||tone.includes('Comforting'))
+    add.push({text:'Auto direction: dim soft light, heavy-lidded expression, lived-in cotton textures, quiet indoor warmth.'});
+
+  // Selfie mode
+  if(isSelfie)
+    add.push({type:'selfie',text:'Selfie mode active: phone naturally visible in frame, slight arm or hand at frame edge allowed. Front-camera softness, natural phone grain. Expression should feel relaxed and unpracticed — not posed.'});
+
+  // Post-shower guard
+  if(isPostShower)
+    add.push({type:'selfie',text:'Post-shower direction: wet or towel-dried hair should read as natural and candid. Tiled bathroom walls, overhead fluorescent or morning window light. Avoid suggestive framing or upward angles. Keep it warm, domestic, and unposed.'});
+
+  // Back / profile direction
+  if(isBack)
+    add.push({type:'back',text:'Back/profile direction: show natural spine curve and shoulder line. Three-quarter back — preserve candid over-shoulder glance as unposed. No arched-back glamour posing. Full back view — hair and clothing texture should carry the scene.'});
+
+  // Shot distance intelligence
+  if(shotDist.includes('beauty close-up'))
+    add.push({text:'Shot direction: tight facial framing — skin texture, natural makeup, and expression carry everything. Extreme shallow depth of field. No body display needed.'});
+  if(shotDist.includes('three-quarter back'))
+    add.push({type:'back',text:'Shot direction: three-quarter back framing — show nape of neck, hair fall, and shoulder line. Body curves implied through clothing drape, not exposure.'});
+  if(shotDist.includes('detail / fabric'))
+    add.push({text:'Shot direction: close-up fabric or hair texture shot. Emphasize material quality, natural creasing, and domestic warmth. No face needed.'});
+  if(shotDist.includes('environmental wide'))
+    add.push({text:'Shot direction: subject is small within the scene — environment-first storytelling. Provincial setting carries the emotional weight.'});
+
+  // Camera specifics
+  if(cameraMode.includes('overexposed')||cameraMode.includes('hdr'))
+    add.push({text:'Camera grade: phone HDR — blown highlights near windows, preserved shadow detail, slightly warm color cast.'});
+  if(cameraMode.includes('2000s')||get('lighting','Color Grade').toLowerCase().includes('2000s'))
+    add.push({text:'Digicam grade: warm yellow-green cast, slight noise, low dynamic range, no sharp lens clarity. Nostalgic texture throughout.'});
+
+  // Wardrobe guards
+  if(clothing.match(/crop|knotted|off-shoulder|wrap tie|fitted scoop|ruched/))
+    add.push({text:'Wardrobe direction: midriff or fitted silhouette reads as natural and casual — not posed or fetishized. Keep styling believably dressed-down and lived-in.'});
+  if(clothing.match(/underwear|boyshorts/))
+    add.push({text:'Coverage guard: cotton underwear treated as casual sleepwear, not lingerie. Framing tasteful, non-explicit, non-voyeuristic.'});
+
+  // Location intelligence
+  if(activeLocation.match(/wet market|palengke/))
+    add.push({text:'Market realism: Filipino wet market — produce stalls, tarpaulin, vendors, misty morning light through tin roof. Background clutter natural but not distracting.'});
+  if(activeLocation.match(/carinderia|turo-turo/))
+    add.push({text:'Carinderia realism: warm fluorescent light, plastic stools, tarpaulin menu boards, viand trays behind glass. Lived-in and unpretentious.'});
+  if(activeLocation.match(/nipa|bangka|seawall|barangay beach|seaside town|rock pool|beach resort|seaside chapel/))
+    add.push({text:'Coastal realism: provincial, not resort. Concrete seawalls, bamboo cottages, fishing boats, local furniture over luxury amenities.'});
+  if(activeLocation.match(/bathroom|mirror/))
+    add.push({text:'Bathroom realism: tiled-wall Filipino bathroom aesthetic. Phone naturally visible in mirror. Overhead fluorescent lighting is authentic here — lean into it. Foggy mirror adds warmth.'});
+  if(activeLocation.match(/bedroom|fan|tiled|curtains|sala|boarding|kitchen|porch|rooftop/))
+    add.push({text:'Domestic realism: modest Filipino home details — imperfect walls, simple furniture, electric fan, lived-in textures.'});
+  if(activeLocation.match(/sari-sari|subdivision|balcony|tricycle|waiting shed|jeepney|barangay road|tindahan/))
+    add.push({text:'Neighborhood realism: painted concrete, tricycles, warm street light, soft neighborhood clutter. Believably provincial Filipino, not aspirational.'});
+  if(activeLocation.match(/coconut|mountain|rice|bahay-kubo|farm|waterfalls|river|creek|banana/))
+    add.push({text:'Rural realism: soft agricultural or forest light, humid green surroundings, provincial road texture. Avoid tourist resort aesthetics.'});
+
+  return add;
+}
+
+/* ─────────────────────────────────────────
+   BUILD PROMPT
+───────────────────────────────────────── */
+function build(){
+  state.custom=document.getElementById('custom').value.trim();
+  const additions=intelligentAdditions();
+  const addTexts=additions.map(a=>a.text||a);
+
+  // SUBJECT
+  const subject=[
+    get('model','Age Category')&&`adult female model, ${get('model','Age Category')}`,
+    get('model','Filipina Features'),
+    get('model','Body Proportions'),
+    get('model','Hair')&&`${get('model','Hair')} hairstyle`,
+    get('model','Face Integrity'),
+    get('model','Model Continuity')
+  ].filter(Boolean).join(', ')||'clearly adult Filipina female model with natural realistic proportions';
+
+  // WARDROBE
+  const wardrobe=[
+    get('wardrobe','Main Clothing'),
+    get('wardrobe','Bottoms'),
+    get('wardrobe','Fabric Type'),
+    get('wardrobe','Color Palette'),
+    get('wardrobe','Coverage & Style')
+  ].filter(Boolean).join(', ')||'soft pambahay outfit, comfortable cotton loungewear, non-explicit domestic styling';
+
+  // STYLE
+  const style=[
+    get('styling','Makeup'),
+    get('styling','Accessories'),
+    get('styling','Beauty Realism')
+  ].filter(Boolean).join(', ')||'almost no makeup, natural skin texture, effortless pretty styling';
+
+  // DIRECTION
+  const direction=[
+    get('direction','Master Preset'),
+    get('direction','Emotional Tone'),
+    get('direction','Aesthetic Style'),
+    get('direction','Scene Discipline')
+  ].filter(Boolean).join(', ')||'phone-camera candid soft girl pambahay aesthetic, playful feminine warmth, tropical domestic realism';
+
+  // LOCATION
+  const activeLocation=getActiveLocation();
+  const sceneDetails=get('location','Scene Details');
+  const loc=[activeLocation,sceneDetails,state.custom].filter(Boolean).join(', ')
+    ||'provincial or suburban Philippine domestic setting, lived-in and emotionally warm';
+
+  // POSE — read from all 6 pose groups
+  const activePoseData=getActivePose();
+  const rawPose=activePoseData?activePoseData.val:'';
+  const cleanPose=cleanOpt(rawPose);
+  const pose=[
+    cleanPose,
+    get('pose','Expression'),
+    get('pose','Body Language')
+  ].filter(Boolean).join(', ')||'calm feminine pose, relaxed shoulders, candid warmth, non-performative body language';
+
+  // LIGHTING
+  const look=[
+    get('lighting','Lighting'),
+    get('lighting','Color Grade'),
+    get('lighting','Atmosphere'),
+    get('lighting','Skin Realism')
+  ].filter(Boolean).join(', ')||'soft tropical daylight, natural skin tones, low-contrast warm photorealism, phone-camera natural noise';
+
+  // CAMERA
+  const camera=[
+    get('phonecam','Shot Distance'),
+    get('phonecam','Camera Mode'),
+    get('phonecam','Selfie Angle'),
+    get('phonecam','Aspect Ratio'),
+    get('phonecam','Phone Lens Feel'),
+    get('phonecam','Composition'),
+    get('phonecam','Frame Cleanliness')
+  ].filter(Boolean).join(', ')||'phone-camera candid realism, 9:16 vertical, full-body casual framing, no professional lens compression';
+
+  const autoText=addTexts.join(' ');
+  const auto=autoText
+    ?`Prompt intelligence: ${autoText}`
+    :'Prompt intelligence: preserve comfortable quiet sensuality, playful feminine warmth, Filipino domestic realism, and non-explicit tasteful framing.';
+
+  const safety='Strictly adult-only. Keep the image tasteful, photorealistic, non-explicit, and non-NSFW. The subject may be attractive and softly feminine, but avoid overt sexuality, fetish styling, pornographic framing, voyeuristic camera angles, nudity, see-through clothing, teen-coded appearance, or exaggerated seduction. No readable text, no watermark, no logo.';
+
+  const positive=`Create a photorealistic soft girl pambahay lifestyle image with a candid phone-camera feel — not a professional photograph or studio shoot. Creative direction: ${direction}. Subject: ${subject}. Wardrobe and fabric: ${wardrobe}. Effortlessly pretty styling: ${style}. Philippine location and scene: ${loc}. Pose and emotional tone: ${pose}. Lighting and color grade: ${look}. Camera and composition: ${camera}. ${auto} Technical finish: realistic skin texture, natural facial proportions, natural body posture, breathable fabric behavior, lived-in Filipino provincial/suburban realism, phone-camera grain and softness throughout. ${safety}`;
+
+  // NEGATIVE PROMPT
+  let neg=[
+    'minor','teen-coded appearance','age ambiguity','childlike face',
+    'nudity','see-through clothing','transparent clothing','explicit anatomy',
+    'sexual act','pornographic framing','fetishwear','voyeuristic camera angle',
+    'upskirt framing','bedroom erotica framing','thong focus','exaggerated cleavage focus',
+    'oversexualized pose','arched-back glamour pose','Instagram baddie styling',
+    'boudoir lighting','glossy lingerie glamour','plastic skin','airbrushed skin',
+    'doll-like face','unrealistic curves','bad anatomy','deformed hands',
+    'extra fingers','distorted face','uncanny eyes','low quality','blurry',
+    'watermark','text','logo',
+    'DSLR professional photography','studio lighting','editorial fashion photography',
+    'professional photographer style','sharp professional lens','85mm portrait compression',
+    'luxury resort','5-star hotel aesthetic','foreign location drift'
+  ];
+
+  // Guard sections
+  flat('guard').filter(x=>x.g==='Avoid Quality Issues'||x.g==='Avoid Sexualized Drift')
+    .forEach(x=>neg.push(x.val.toLowerCase()));
+  flat('guard').filter(x=>x.g==='Anti-Drift').forEach(x=>{
+    const v=x.val.toLowerCase();
+    if(v.includes('instagram')||v.includes('baddie'))neg.push('Instagram baddie aesthetic','heavy contouring');
+    if(v.includes('glamour lingerie')||v.includes('lingerie drift'))neg.push('glamour lingerie styling','boudoir glamour aesthetic');
+    if(v.includes('boudoir'))neg.push('boudoir pose','arched-back glamour pose');
+    if(v.includes('exaggerated seduction'))neg.push('exaggerated seduction','overtly sexual expression');
+    if(v.includes('pornographic'))neg.push('pornographic framing','sexually explicit composition');
+    if(v.includes('fetish'))neg.push('fetish styling','fetishwear aesthetic');
+    if(v.includes('teen'))neg.push('youthful ambiguity','schoolgirl styling');
+    if(v.includes('doll-like'))neg.push('doll-like face','uncanny doll aesthetic');
+    if(v.includes('plastic skin'))neg.push('plastic skin','airbrushed doll skin');
+    if(v.includes('unrealistic curves'))neg.push('unrealistic body proportions','AI-exaggerated curves');
+  });
+
+  // Frame cleanliness
+  flat('phonecam').forEach(x=>{
+    const v=x.val.toLowerCase();
+    if(v.includes('crotch')||v.includes('cleavage')||v.includes('butt'))neg.push(v);
+  });
+
+  // Guard level
+  const guardLevel=get('guard','Guard Level');
+  if(guardLevel.includes('Enhanced')){
+    neg.push('sexualized bedroom pose','voyeuristic bed framing','butt-focused framing','see-through clothing','exposed anatomy','boudoir lighting');
+  }
+  if(guardLevel.includes('Maximum')){
+    neg.push('sexualized bedroom pose','voyeuristic bed framing','butt-focused framing','see-through clothing','exposed anatomy','boudoir lighting','underwear-as-fetish focus','thong focus','explicit underwear framing','upskirt framing','exaggerated cleavage focus','oversexualized pose','arched-back glamour pose','youthful ambiguity','schoolgirl styling','Instagram baddie aesthetic','glamour lingerie styling','doll-like face');
+  }
+
+  document.getElementById('positive').textContent=positive;
+  document.getElementById('negative').textContent='Please avoid: '+[...new Set(neg)].join(', ')+'.';
+
+  const complete=sections.filter(s=>flat(s.key).length).length;
+  document.getElementById('layerCount').textContent=`${complete}/9`;
+  document.getElementById('safetyScore').textContent=(flat('guard').length)>4?'Strong':'Base';
+  document.getElementById('directorScore').textContent=get('direction','Master Preset')?'Preset':'Manual';
+
+  renderMap(additions);
+  localStorage.setItem('soft_girl_pambahay_v5',JSON.stringify(state));
+}
+
+/* ─────────────────────────────────────────
+   MAP & ASSIST
+───────────────────────────────────────── */
+function renderMap(additions){
+  const map=document.getElementById('map');
+  map.innerHTML='';
+  sections.forEach(s=>{
+    const on=flat(s.key).length>0;
+    map.insertAdjacentHTML('beforeend',
+      `<div class="map-node${on?' on':''}">${s.icon}<br>${s.title.split(' ')[0]}</div>`
+    );
+  });
+  const items=additions.length?additions:[{text:'Manual mode — choose a Master Preset for automatic clothing, pose, lighting, location, and camera logic.'}];
+  document.getElementById('assist').innerHTML=items.map(a=>{
+    const isSelfie=a.type==='selfie';
+    const isBack=a.type==='back';
+    const text=a.text||a;
+    const cls=isSelfie?'selfie-pill':isBack?'back-pill':'';
+    const lbl=isSelfie?'📱 Selfie':isBack?'◎ Back':'Auto';
+    return`<div class="assist-pill ${cls}"><strong>${lbl}</strong>${text}</div>`;
+  }).join('');
+}
+
+/* ─────────────────────────────────────────
+   UTILITIES
+───────────────────────────────────────── */
+function showToast(msg='Copied'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1400);
+}
+function copyText(txt){
+  navigator.clipboard?.writeText(txt).then(()=>showToast()).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=txt;document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');ta.remove();showToast();
+  });
+}
+function download(name,text){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
+  a.download=name;a.click();URL.revokeObjectURL(a.href);
+  showToast('Downloaded');
+}
+
+/* ─────────────────────────────────────────
+   EVENT WIRING
+───────────────────────────────────────── */
+document.addEventListener('click',e=>{
+  if(e.target.matches('[data-copy]'))
+    copyText(document.getElementById(e.target.dataset.copy).textContent);
+});
+document.getElementById('copyAll').onclick=()=>copyText(
+  'POSITIVE PROMPT\n'+document.getElementById('positive').textContent+
+  '\n\nNEGATIVE PROMPT\n'+document.getElementById('negative').textContent
+);
+document.getElementById('downloadTxt').onclick=()=>download(
+  'soft_girl_pambahay_v5_prompt.txt',
+  'POSITIVE PROMPT\n'+document.getElementById('positive').textContent+
+  '\n\nNEGATIVE PROMPT\n'+document.getElementById('negative').textContent
+);
+document.getElementById('downloadJson').onclick=()=>download(
+  'soft_girl_pambahay_v5_preset.json',JSON.stringify(state,null,2)
+);
+document.getElementById('resetAll').onclick=()=>{
+  sections.forEach(s=>state.selections[s.key]={});
+  document.getElementById('custom').value='';
+  sync();build();showToast('Reset');
+};
+document.getElementById('custom').oninput=build;
+
+/* ─────────────────────────────────────────
+   INIT
+───────────────────────────────────────── */
+try{
+  const saved=JSON.parse(localStorage.getItem('soft_girl_pambahay_v5')||'null');
+  if(saved&&saved.selections)Object.assign(state,saved);
+}catch(e){}
+render();
+</script>
+</body>
+</html>

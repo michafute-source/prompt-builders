@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Lingerie Editorial Prompt Builder — v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=JetBrains+Mono:wght@400;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0907;--panel:#110e0b;--line:#2a1e14;
+  --ink:#e8d5b0;--muted:#8c7a68;
+  --gold:#c9a553;--gold-d:rgba(201,165,83,.16);--gold-b:rgba(201,165,83,.08);
+  --rose:#b07a8a;--rose-d:rgba(176,122,138,.14);
+  --cyan:#7eb8a8;--cyan-d:rgba(126,184,168,.12);
+  --violet:#9b88c4;--violet-d:rgba(155,136,196,.14);
+  --shadow:0 28px 90px rgba(0,0,0,.58);
+  --r:16px;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'DM Sans',ui-sans-serif,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  color:var(--ink);font-family:var(--sans);font-weight:300;
+  background:var(--bg);
+  background-image:
+    radial-gradient(ellipse at 18% 0%,rgba(55,32,16,.85) 0%,transparent 48%),
+    radial-gradient(ellipse at 82% 100%,rgba(48,28,38,.6) 0%,transparent 42%);
+  min-height:100vh;
+}
+.app{display:grid;grid-template-columns:428px 1fr;min-height:100vh}
+
+/* ── LEFT SIDEBAR ── */
+.left{
+  border-right:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(17,14,11,.99),rgba(10,8,6,.99));
+  padding:20px 16px 40px;overflow-y:auto;max-height:100vh;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+}
+.left::-webkit-scrollbar{width:3px}
+.left::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+
+.sidebar-header{
+  display:flex;gap:14px;align-items:flex-start;
+  margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line);
+}
+.sidebar-glyph{font-size:22px;color:var(--gold);margin-top:1px;flex-shrink:0}
+.sidebar-title{
+  font-family:var(--serif);font-size:16px;font-weight:700;
+  color:var(--ink);line-height:1.25;margin-bottom:5px;
+}
+.sidebar-sub{font-size:11px;color:var(--muted);line-height:1.55}
+.badge{
+  display:inline-block;font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.1em;color:var(--gold);
+  border:1px solid rgba(201,165,83,.3);border-radius:4px;
+  padding:3px 6px;background:var(--gold-b);vertical-align:middle;margin-left:6px;
+}
+.badge.new{color:var(--cyan);border-color:rgba(126,184,168,.4);background:var(--cyan-d)}
+
+/* ACCORDION */
+.accordion{
+  border:1px solid var(--line);border-radius:13px;margin-bottom:7px;
+  background:rgba(255,255,255,.022);overflow:hidden;transition:border-color .2s;
+}
+.accordion:hover{border-color:rgba(201,165,83,.18)}
+.acc-head{
+  width:100%;border:0;background:transparent;color:var(--ink);
+  padding:11px 13px;display:flex;align-items:center;gap:9px;
+  cursor:pointer;text-align:left;transition:background .15s;
+}
+.acc-head:hover{background:rgba(201,165,83,.04)}
+.acc-num{
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.04em;
+  color:var(--bg);background:var(--gold);border-radius:4px;
+  padding:3px 6px;flex-shrink:0;
+}
+.acc-num.new-sec{background:var(--cyan);color:var(--bg)}
+.acc-icon{font-size:13px;flex-shrink:0}
+.acc-title{font-size:13px;font-weight:500;color:var(--ink);flex:1}
+.acc-chev{
+  color:var(--muted);font-size:15px;flex-shrink:0;
+  transition:transform .22s;display:inline-block;
+}
+.accordion.open .acc-chev{transform:rotate(90deg)}
+.acc-body{display:none;padding:13px 13px 16px;border-top:1px solid rgba(255,255,255,.06)}
+.accordion.open .acc-body{display:block}
+
+.grp-label{
+  font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--gold);margin:13px 0 8px;
+}
+.grp-label:first-child{margin-top:0}
+.grp-label.cyan{color:var(--cyan)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  font-family:var(--sans);font-size:12px;font-weight:400;
+  border:1px solid rgba(232,213,176,.1);background:rgba(232,213,176,.03);
+  color:var(--muted);border-radius:999px;padding:7px 11px;
+  cursor:pointer;transition:all .13s;line-height:1;
+}
+.chip:hover{
+  border-color:rgba(201,165,83,.38);color:var(--ink);
+  background:rgba(201,165,83,.07);transform:translateY(-1px);
+}
+.chip.sel{border-color:var(--gold);background:var(--gold-d);color:var(--gold)}
+.chip.selfie-chip:hover{border-color:rgba(126,184,168,.5);background:var(--cyan-d);color:var(--cyan)}
+.chip.selfie-chip.sel{border-color:var(--cyan);background:var(--cyan-d);color:var(--cyan)}
+
+/* ── RIGHT PANEL ── */
+.right{
+  padding:28px 32px 40px;overflow-y:auto;max-height:100vh;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+}
+.right::-webkit-scrollbar{width:3px}
+.right::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+
+.right-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:22px;gap:16px;
+}
+.right-title{
+  font-family:var(--serif);font-style:italic;font-size:30px;font-weight:700;
+  color:var(--ink);line-height:1.1;
+}
+.right-sub{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5;max-width:400px}
+
+.toggle{
+  display:flex;border:1px solid var(--line);border-radius:999px;
+  padding:3px;background:rgba(255,255,255,.03);flex-shrink:0;
+}
+.toggle button{
+  border:0;background:transparent;color:var(--muted);
+  padding:7px 12px;border-radius:999px;cursor:pointer;
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;
+  transition:all .15s;white-space:nowrap;
+}
+.toggle button.active{
+  background:var(--gold-d);color:var(--gold);
+  box-shadow:inset 0 0 0 1px rgba(201,165,83,.55);
+}
+.toggle button.active.mj-active{
+  background:var(--violet-d);color:var(--violet);
+  box-shadow:inset 0 0 0 1px rgba(155,136,196,.55);
+}
+.toggle button.active.sd-active{
+  background:var(--cyan-d);color:var(--cyan);
+  box-shadow:inset 0 0 0 1px rgba(126,184,168,.55);
+}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.metric{border:1px solid var(--line);border-radius:13px;padding:13px 14px;background:rgba(255,255,255,.025)}
+.metric-val{
+  font-family:var(--mono);font-size:20px;font-weight:700;
+  color:var(--gold);line-height:1;margin-bottom:5px;
+}
+.metric-lbl{font-size:11px;color:var(--muted)}
+
+/* TOOLS */
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.tool{
+  font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);
+  color:var(--muted);border-radius:8px;padding:9px 13px;cursor:pointer;transition:all .15s;
+}
+.tool:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-b)}
+
+/* CARDS */
+.card{
+  border:1px solid var(--line);border-radius:var(--r);
+  background:linear-gradient(155deg,rgba(255,255,255,.04),rgba(255,255,255,.016));
+  box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;border-bottom:1px solid var(--line);
+}
+.card-title{
+  font-family:var(--mono);font-size:10.5px;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
+}
+.copy-btn{
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--muted);border-radius:7px;padding:6px 10px;cursor:pointer;transition:all .15s;
+}
+.copy-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.prompt-body{
+  padding:20px 22px 24px;
+  font-family:var(--serif);font-size:15.5px;line-height:1.73;
+  white-space:pre-wrap;color:var(--ink);
+}
+.card.neg .prompt-body{color:#d4949f;background:rgba(80,18,28,.14)}
+.card.mj .prompt-body{color:var(--violet);background:rgba(155,136,196,.05);font-size:13.5px}
+.card.sd .prompt-body{color:var(--cyan);background:rgba(126,184,168,.05);font-size:14px}
+
+/* MAP */
+.map-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:14px}
+.map-node{
+  border:1px solid var(--line);border-radius:10px;padding:9px 4px;
+  text-align:center;font-size:9.5px;color:var(--muted);
+  background:rgba(255,255,255,.018);line-height:1.4;
+}
+.map-node.on{border-color:rgba(201,165,83,.55);background:var(--gold-b);color:var(--gold)}
+.assist-area{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+.assist-pill{
+  border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+  background:rgba(255,255,255,.022);font-size:12.5px;color:var(--muted);line-height:1.5;
+}
+.assist-pill strong{
+  font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);display:inline-block;margin-right:5px;
+}
+.assist-pill.selfie-pill strong{color:var(--cyan)}
+.assist-pill.selfie-pill{border-color:rgba(126,184,168,.2);background:rgba(126,184,168,.04)}
+
+/* CUSTOM NOTES */
+.custom-pad{padding:16px}
+.custom-pad textarea{
+  width:100%;min-height:88px;background:rgba(255,255,255,.028);
+  border:1px solid var(--line);border-radius:11px;color:var(--ink);
+  padding:12px 14px;font-family:var(--sans);font-size:13px;font-weight:300;
+  line-height:1.5;resize:vertical;transition:border-color .15s;
+}
+.custom-pad textarea:focus{outline:none;border-color:rgba(201,165,83,.38)}
+.custom-pad textarea::placeholder{color:var(--muted)}
+.hint{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.55}
+
+/* TOAST */
+.toast{
+  position:fixed;right:20px;bottom:20px;background:var(--ink);color:var(--bg);
+  border-radius:999px;padding:10px 17px;font-family:var(--mono);font-size:12px;
+  font-weight:700;letter-spacing:.06em;opacity:0;transform:translateY(8px);
+  transition:all .18s;pointer-events:none;z-index:999;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+  .app{grid-template-columns:1fr}
+  .left{max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .right{max-height:none}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .map-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:600px){
+  .right{padding:18px}
+  .right-header{display:block}
+  .toggle{margin-top:12px;flex-wrap:wrap}
+  .map-grid{grid-template-columns:repeat(3,1fr)}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="left">
+  <div class="sidebar-header">
+    <div class="sidebar-glyph">✦</div>
+    <div>
+      <div class="sidebar-title">Lingerie Editorial Prompt Builder<span class="badge">v3</span></div>
+      <div class="sidebar-sub">Streamlined to 12 focused sections. New: Shot Type &amp; Selfie Mode, expanded wardrobe, 4-platform output (ChatGPT · Gemini · Midjourney · SD), unified Camera &amp; Lens, and absorbed surface, anatomy, and garment-structure layers.</div>
+    </div>
+  </div>
+  <div id="sections"></div>
+</aside>
+
+<main class="right">
+  <div class="right-header">
+    <div>
+      <div class="right-title">Editorial Direction Studio</div>
+      <div class="right-sub">Pick a creative direction, then refine. Auto-intelligence adjusts lighting, pose, environment, fabric behavior, and negatives. Selfie mode highlights in teal.</div>
+    </div>
+    <div class="toggle">
+      <button id="btn-chatgpt" class="active">ChatGPT</button>
+      <button id="btn-gemini">Gemini</button>
+      <button id="btn-midjourney">MJ</button>
+      <button id="btn-stablediffusion">SD</button>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><div class="metric-val" id="layerCount">0/12</div><div class="metric-lbl">modules active</div></div>
+    <div class="metric"><div class="metric-val" id="tokenCount">0</div><div class="metric-lbl">est. tokens</div></div>
+    <div class="metric"><div class="metric-val" id="safetyScore">Base</div><div class="metric-lbl">safety guard</div></div>
+    <div class="metric"><div class="metric-val" id="directorScore">Manual</div><div class="metric-lbl">direction mode</div></div>
+  </div>
+
+  <div class="tools">
+    <button class="tool" id="copyAll">Copy full package</button>
+    <button class="tool" id="downloadTxt">Download .txt</button>
+    <button class="tool" id="downloadJson">Download preset .json</button>
+    <button class="tool" id="resetAll">Reset all</button>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title" id="pos-card-title">Positive Prompt</div>
+      <button class="copy-btn" data-copy="positive">Copy</button>
+    </div>
+    <div class="prompt-body" id="positive"></div>
+  </section>
+
+  <section class="card neg" id="neg-card">
+    <div class="card-head">
+      <div class="card-title" id="neg-card-title">Negative Prompt</div>
+      <button class="copy-btn" data-copy="negative">Copy</button>
+    </div>
+    <div class="prompt-body" id="negative"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div class="card-title">Editorial Intelligence Map</div></div>
+    <div class="map-grid" id="map"></div>
+    <div class="assist-area" id="assist"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div class="card-title">Custom Notes / Scene Specifics</div></div>
+    <div class="custom-pad">
+      <textarea id="custom" placeholder="Example: quiet honeymoon suite, cream curtains, morning light, champagne silk bedding, negative space for brand text…"></textarea>
+      <p class="hint">Use custom notes for exact location, campaign story, prop constraints, or model continuity. The builder folds these into the final prompt without weakening the safety layer.</p>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+/* ─────────────────────────────────────────
+   PRESETS
+───────────────────────────────────────── */
+const presets={
+ 'Resort Luxury':{category:'Swimwear Hybrid Editorial',tone:'Elegant',lighting:'Golden-hour resort light',environment:'Tropical villa terrace',grading:'Warm skin, muted earthy grade',pose:'Relaxed candid standing pose',lens:'85mm portrait lens',fabric:'Silk / satin — luminous drape',composition:'Off-center subject — natural negative space'},
+ 'Vogue Noir':{category:'High Fashion Editorial',tone:'Bold Editorial',lighting:'Dramatic studio softbox',environment:'Minimal black studio',grading:'Moody noir contrast',pose:'Sculptural fashion pose',lens:'Hasselblad medium-format look',fabric:'Structured couture — shaping',composition:'Centered campaign composition'},
+ 'Bridal Romance':{category:'Bridal',tone:'Elegant',lighting:'Soft window light',environment:'Luxury honeymoon suite',grading:'Ivory champagne pastel grade',pose:'Elegant soft seated pose',lens:'Leica editorial look',fabric:'Silk / satin — luminous drape',composition:'Subject in lower third — sky or wall above'},
+ 'Soft Femininity':{category:'Babydoll / Soft Romance',tone:'Minimal',lighting:'Soft diffused window light',environment:'Quiet premium bedroom suite',grading:'Warm pastel film grade',pose:'Relaxed candid standing pose',lens:'50mm environmental lens',fabric:'Chiffon — floating movement',composition:'Minimal uncluttered background'},
+ 'Modern Glamour':{category:'Lace Editorial',tone:'Cinematic',lighting:'Clean high-end studio highlights',environment:'Luxury hotel editorial set',grading:'Polished glossy campaign grade',pose:'Sculptural fashion pose',lens:'85mm portrait lens',fabric:'Lace — opaque lining',composition:'Full-body editorial distance'},
+ 'Quiet Luxury':{category:'Lounge / Cozy Luxury',tone:'Minimal',lighting:'Overcast diffused light',environment:'Soft home editorial interior',grading:'Minimal beige luxury grade',pose:'Natural morning candid pose',lens:'50mm environmental lens',fabric:'Cashmere knit — texture',composition:'Off-center subject — natural negative space'},
+ 'Cinematic Intimacy':{category:'Babydoll / Soft Romance',tone:'Cinematic',lighting:'Dim lounge practicals',environment:'Cinematic hotel bedroom',grading:'Moody amber low contrast',pose:'Emotionally restrained seated pose',lens:'85mm portrait lens',fabric:'Chiffon — floating movement',composition:'Shallow depth of field — subject sharp'},
+ 'Summer Campaign':{category:'Swimwear Hybrid Editorial',tone:'Elegant',lighting:'Bright diffused resort daylight',environment:'Mediterranean poolside',grading:'Clean summer campaign color',pose:'Walking fashion editorial',lens:'DSLR realism',fabric:'Linen — movement',composition:'Off-center subject — natural negative space'},
+ 'Mediterranean Elegance':{category:'Swimwear Hybrid Editorial',tone:'Elegant',lighting:'Golden-hour resort light',environment:'Stone villa balcony by the sea',grading:'Cream, terracotta, olive, and champagne grade',pose:'Side profile relaxed pose',lens:'Leica editorial look',fabric:'Linen — movement',composition:'Centered campaign composition'},
+ 'Minimal Beige Luxury':{category:'Everyday Luxury',tone:'Minimal',lighting:'Neutral daylight',environment:'Minimal beige suite',grading:'Minimal beige luxury grade',pose:'Conservative catalog pose',lens:'50mm environmental lens',fabric:'Matte microfiber — smooth',composition:'Centered campaign composition'},
+ 'Morning Selfie Edit':{category:'Everyday Luxury',tone:'Minimal',lighting:'Ring light glow — selfie-style',environment:'Bathroom vanity setting',grading:'Warm pastel film grade',pose:'Seated at vanity — candid capture',lens:'iPhone front camera portrait mode',fabric:'Matte microfiber — smooth',composition:'Mirror selfie — close-up, tilted'},
+ 'Velvet Noir Selfie':{category:'Lace Editorial',tone:'Bold Editorial',lighting:'Warm bathroom vanity light',environment:'Luxury hotel editorial set',grading:'Moody noir contrast',pose:'Mirror selfie — full length',lens:'28mm — selfie-style environmental',fabric:'Velvet — matte richness',composition:'Mirror full-body selfie frame'}
+};
+
+/* ─────────────────────────────────────────
+   SECTIONS — 12 total
+   REMOVED: §14 Surface & Scene Physics (absorbed into §07 Environment)
+            §15 Garment Structure (absorbed into §04 Wardrobe)
+            §17 Fashion Safety Layer (hardcoded in build())
+            §11 Human Realism — Anatomical Logic → §06 Pose
+                              — Skin & Body Realism → §08 Lighting
+   MERGED:  §08 Camera + §13 Lens & Optics → §09 Camera & Lens
+   NEW:     §02 Shot Type (Shot Distance + Selfie Mode)
+───────────────────────────────────────── */
+const sections=[
+
+/* 01 */ {key:'direction',icon:'🎞️',title:'Creative Direction',groups:[
+  ['Master Mode',Object.keys(presets)],
+  ['Sensuality Level',['Minimal','Elegant','Cinematic','Bold Editorial']]
+]},
+
+/* 02 NEW */ {key:'shottype',icon:'📐',title:'Shot Type',isNew:true,groups:[
+  ['Shot Distance',[
+    'Beauty close-up — face & décolletage',
+    'Three-quarter — hip to crown',
+    'Mid-shot — waist up',
+    'Full body editorial',
+    'Garment detail shot',
+    'Atmospheric wide shot'
+  ]],
+  ['Self-Portrait Mode',[
+    'Mirror selfie — full length',
+    'Mirror selfie — close-up, tilted',
+    'Phone outstretched — neutral gaze',
+    'Overhead selfie — looking up softly',
+    'Bathroom vanity — casual morning',
+    'Lying down selfie — into lens',
+    'One arm raised — casual relaxed'
+  ],'single','selfie']
+]},
+
+/* 03 */ {key:'model',icon:'👤',title:'Model & Identity',groups:[
+  ['Age Range',['Early 20s','Mid 20s','Late 20s','Early 30s','Mid 30s','Late 30s','40s','50+']],
+  ['Model Continuity',[
+    'No face reference — fresh each render',
+    'Soft consistency — hairstyle and proportions only',
+    'Medium consistency — face match across set',
+    'Strong identity lock — full consistency',
+    'Use uploaded reference image',
+    'Preserve face from previous image'
+  ]],
+  ['Hair',['Platinum waves','Golden blonde soft curls','Chestnut long waves','Dark brown bob','Jet black long straight','Copper updo','Silver pixie','Loose undone waves','Sleek high ponytail']],
+  ['Skin Tone',['Porcelain','Fair','Light','Medium','Tan','Olive','Warm brown','Deep','Ebony']],
+  ['Body Proportions',['Slim & petite','Slim & tall','Athletic / toned','Hourglass','Curvy','Pear-shaped','Straight / rectangular','Plus size']]
+]},
+
+/* 04 EXPANDED */ {key:'category',icon:'👗',title:'Lingerie & Wardrobe',groups:[
+  ['Category',[
+    'Everyday Luxury','Lace Editorial','Bridal','Babydoll / Soft Romance',
+    'High Fashion Editorial','Vintage / Retro','Lounge / Cozy Luxury',
+    'Swimwear Hybrid Editorial','Sporty Intimates'
+  ]],
+  ['Garment Type',[
+    // Core sets
+    'T-shirt bra set','Seamless minimal set','Cotton luxury basics','Balconette set','Longline bra set',
+    // Sexier SFW silhouettes
+    'Plunge bralette set','Strappy fashion set','High-cut bodysuit','Lace-panel bodysuit',
+    'Open-back teddy','Cut-out detail bodysuit','Side-tie bikini-cut set',
+    // Bridal
+    'White lace bridal set','Silk bridal robe','Short wrap robe','Corset bridal editorial',
+    'Ivory luxury set','Veil + lingerie styling','Honeymoon editorial',
+    // Soft romance / sleep
+    'Sheer babydoll','Satin babydoll','Lace-trim chemise',
+    'Camisole + satin short set','Long satin nightgown','Soft mesh sleepwear','Romantic loungewear',
+    // Lounge & cozy
+    'Knit loungewear','Cashmere intimacy','Morning luxury aesthetic','Oversized shirt + lingerie',
+    // Fashion hybrid
+    'Satin slip dress','Avant-garde lingerie','Runway-inspired cuts','Structured couture',
+    // Vintage
+    'Pin-up lingerie','Old Hollywood satin set',
+    // Swimwear hybrid
+    'Sarong + lingerie','Sheer button shirt overlay','Silk wrap resort styling',
+    // Sporty
+    'Bralette + bike short set'
+  ]],
+  ['Material Character',[
+    'Silk / satin — luminous drape','Chiffon — floating movement','Lace — opaque lining',
+    'Matte microfiber — smooth','Cotton / modal — softness','Cashmere knit — texture',
+    'Structured couture — shaping','Linen — movement',
+    // New SFW-luxe additions
+    'Velvet — matte richness','Charmeuse — liquid drape',
+    'Metallic foil mesh — fashion editorial','Burnout velvet — patterned opaque'
+  ],'multi'],
+  ['Color Palette',[
+    'Ivory / champagne','Soft blush / rose','Minimal beige','Black / noir',
+    'Deep burgundy','Sage / olive','Navy / midnight','Terracotta / bronze',
+    'White bridal lace',
+    // New additions
+    'Deep emerald / forest','Chocolate / espresso','Dusty mauve','Rich cobalt / sapphire'
+  ]]
+]},
+
+/* 05 EXPANDED */ {key:'layering',icon:'🧥',title:'Styling Layers',groups:[
+  ['Garment Layers',[
+    'Silk robe overlay','Short wrap robe','Sheer button shirt overlay','Oversized linen shirt',
+    'Cashmere cardigan','Structured blazer',
+    // New sexier-SFW additions
+    'Tailored trench coat (open)','Satin slip dress over set','Fishnet overlay',
+    // Classics
+    'Stockings','Garters','Delicate jewelry','Pearl earrings',
+    'Veil layer','Satin gloves','Sarong coverup','Silk wrap'
+  ],'multi'],
+  ['Accessory Direction',[
+    'No accessories','Minimal gold jewelry','Pearl bridal styling','Vintage gloves',
+    'Luxury hotel slippers','Resort sunglasses','Soft flower detail',
+    // New
+    'Statement earrings','Delicate body chain'
+  ],'multi']
+]},
+
+/* 06 EXPANDED — absorbed Anatomical Logic from old §11 + added Selfie Pose */ {key:'pose',icon:'🕊️',title:'Pose & Body Language',groups:[
+  ['Pose Engine',[
+    'Conservative catalog pose','Relaxed candid standing pose','Elegant soft seated pose',
+    'Walking fashion editorial','Sculptural fashion pose','Side profile relaxed pose',
+    'Natural morning candid pose','Emotionally restrained seated pose','Soft robe-adjusting pose'
+  ]],
+  ['Self-Portrait Pose',[
+    'Holding phone at arm\'s length — into lens',
+    'Gazing softly at reflection in mirror',
+    'One hand raising phone — casual selfie',
+    'Lying back, phone raised overhead',
+    'Seated at vanity — candid self-capture',
+    'Turned away, glancing back at mirror',
+    'Leaning into mirror — close-up selfie'
+  ],'single','selfie'],
+  ['Expression',[
+    'Relaxed candid expression','Soft emotional distance','Quiet confidence',
+    'Gentle bridal warmth','Old Hollywood poise','Modern calm minimalism',
+    'Magazine-intense gaze','Playful soft smile','Direct confident stare into lens'
+  ]],
+  ['Pose State',[
+    'Completely still','Standing — relaxed weight shift','Mid-walk — fluid motion',
+    'Seated — upright composed','Seated — relaxed and natural',
+    'Reclining — composed editorial','Turning — mid-rotation'
+  ]],
+  // Absorbed from old §11 Anatomical Logic
+  ['Anatomical Realism',[
+    'Casual spine curve','Non-performative body language','Natural shoulder asymmetry',
+    'Realistic weight distribution','Soft belly compression when seated',
+    'Editorial but anatomically plausible','No broken glamour arch','No plastic-doll stillness'
+  ],'multi']
+]},
+
+/* 07 EXPANDED — absorbed Surface Contact from old §14 */ {key:'environment',icon:'🏛️',title:'Environment & Scene',groups:[
+  ['Location',[
+    'Luxury honeymoon suite','Minimal beige suite','Quiet premium bedroom suite',
+    'Tropical villa terrace','Mediterranean poolside','Stone villa balcony by the sea',
+    'Luxury hotel editorial set','Minimal black studio','Retro boudoir room',
+    'Soft home editorial interior','Cinematic hotel bedroom','Bathroom vanity setting'
+  ]],
+  ['Mood Props',[
+    'Cream curtains','Champagne silk bedding','Woven textures','Marble vanity',
+    'Soft morning coffee tray','Floral bridal bouquet','Vintage mirror',
+    'Designer chair','Poolside cabana','Dressing table with lights'
+  ],'multi'],
+  // Absorbed from old §14 Surface & Scene Physics
+  ['Surface Contact',[
+    'Silk bedding compression','Linen daybed contact','Marble vanity edge',
+    'Wooden chair contact','Hotel bed edge compression','Balcony rail lean',
+    'Doorframe lean','Window sill proximity','Studio floor contact','Bathroom counter lean'
+  ]]
+]},
+
+/* 08 EXPANDED — absorbed Skin & Body Realism from old §11 + added selfie-relevant lighting */ {key:'lighting',icon:'💡',title:'Lighting & Grading',groups:[
+  ['Lighting',[
+    'Soft diffused window light','Soft window light','Golden-hour resort light',
+    'Bright diffused resort daylight','Dramatic studio softbox','Clean high-end studio highlights',
+    'Overcast diffused light','Dim lounge practicals','Neutral daylight',
+    // Selfie lighting
+    'Ring light glow — selfie-style','Warm bathroom vanity light'
+  ]],
+  ['Color Grading',[
+    'Warm skin, muted earthy grade','Ivory champagne pastel grade','Warm pastel film grade',
+    'Minimal beige luxury grade','Moody noir contrast','Polished glossy campaign grade',
+    'Moody amber low contrast','Clean summer campaign color','Cream, terracotta, olive, and champagne grade'
+  ]],
+  ['Atmosphere',['Subtle film grain','Creamy glow','Low contrast softness','Deep legible shadows','Clean highlights','Cinematic haze'],'multi'],
+  // Absorbed from old §11 Skin & Body Realism
+  ['Skin & Body Realism',[
+    'Natural skin texture','Visible pores','Natural under-eye texture','Subtle asymmetry',
+    'Realistic collarbone visibility','Soft-body realism','Natural skin compression',
+    'Minor everyday imperfections','No airbrushed perfection','Avoid plastic skin'
+  ],'multi']
+]},
+
+/* 09 UNIFIED — merged old §08 Camera + old §13 Lens & Optics + added selfie lens + all composition */ {key:'camera',icon:'📷',title:'Camera & Lens',groups:[
+  ['Camera Body / Look',[
+    'Hasselblad medium-format look','Leica editorial look','DSLR realism',
+    'Telephoto compression look','Magazine cover crop',
+    'iPhone front camera portrait mode'
+  ]],
+  ['Lens Behavior',[
+    '28mm — selfie-style environmental',
+    '35mm — intimate room context',
+    '50mm — natural human perspective',
+    '85mm — portrait compression',
+    '135mm — luxury compression',
+    'Selfie arm distance — natural portrait',
+    'Slight handheld realism','Shallow depth of field','Creamy bokeh',
+    'No extreme wide-angle distortion'
+  ],'multi'],
+  ['Lens Mood',[
+    'Candid intimacy','Editorial emotional distance','Luxury campaign compression',
+    'Memory-like softness','Detached observer framing','Quiet hotel-room realism',
+    'High-fashion stillness','Soft bridal warmth',
+    'Front-facing camera intimacy','POV self-portrait warmth'
+  ]],
+  ['Composition',[
+    'Centered campaign composition','Off-center subject — natural negative space',
+    'Copy space on left','Copy space on right',
+    'Subject in lower third — sky or wall above',
+    'Environment-first editorial framing','Full-body editorial distance',
+    'Doorway or frame-within-frame','Mirror-safe composition',
+    'Minimal uncluttered background','Shallow depth of field — subject sharp',
+    // Selfie compositions
+    'Selfie crop — chest to crown',
+    'Mirror full-body selfie frame',
+    'POV — camera at arm\'s length'
+  ]],
+  ['Aspect Ratio',['9:16 vertical','4:5 portrait','3:2 editorial','4:3 campaign crop','1:1 social crop']]
+]},
+
+/* 10 */ {key:'visualdna',icon:'🎨',title:'Visual DNA & Style',groups:[
+  ['Visual DNA',[
+    'Quiet Luxury Editorial','Vogue Noir Studio','Paris Apartment Intimacy',
+    'Mediterranean Suite Editorial','Modern Bridal Campaign','Old Hollywood Satin Still',
+    'Minimal Beige Luxury','Soft Hotel Morning Editorial','Cinematic Intimate Fashion','High-End Catalog Naturalism'
+  ]],
+  ['Editorial Style',['Catalog Energy','Fashion Editorial','Luxury Campaign','Magazine Cover','Quiet Home Editorial','Cinematic Femininity']],
+  ['Aesthetic Discipline',[
+    'luxury fashion restraint','editorial polish without explicitness',
+    'controlled negative space','refined color discipline',
+    'premium fabric emphasis','no tacky boudoir drift','no influencer glam excess'
+  ],'multi']
+]},
+
+/* 11 EXPANDED — absorbed Environmental Physics from old §14 */ {key:'motionphysics',icon:'🌀',title:'Motion & Physics',groups:[
+  ['Motion Quality',[
+    'Static fabric drape — no movement',
+    'Robe sleeve catches soft light and falls',
+    'Silk wrap shifts naturally with pose',
+    'Curtain moves softly in background',
+    'Bedding deforms under body weight',
+    'Hair moves from subtle indoor air',
+    'Fabric hem catches slight indoor air',
+    'Chiffon floats softly mid-movement'
+  ]],
+  ['Fabric Physics',[
+    'Gravity-aware fabric drape','Fabric bunches naturally at waist or lap',
+    'Realistic strap tension','Natural garment pressure points',
+    'Silk drape follows body contour','Lace edge lies against skin naturally',
+    'Robe belt falls with gravity','Mesh layering maintains opacity',
+    'Fabric crease logic at joints','No impossible garment stretching'
+  ],'multi'],
+  // Absorbed from old §14 Environmental Interaction
+  ['Environmental Physics',[
+    'Curtain diffusion','Bedding deformation','Robe catching soft light',
+    'Warm practical lamp glow','Soft carpet pressure',
+    'Skin contact shadows','Subtle garment pressure marks'
+  ],'multi']
+]},
+
+/* 12 */ {key:'failure',icon:'🛡️',title:'AI Failure Prevention',groups:[
+  ['Risk Flags',[
+    'Reflective satin','Wet scene','Low light','Extreme pose',
+    'Hands near face','Mirror reflections','Transparent-looking fabric',
+    'Complex lace','Wind movement','Multiple accessories','Selfie arm anatomy'
+  ],'multi'],
+  ['Guard Level',[
+    'Base — standard safety layer',
+    'Enhanced — extra anatomy and fabric guards',
+    'Maximum — full editorial lockdown'
+  ]]
+]}
+
+];
+
+/* ─────────────────────────────────────────
+   STATE
+───────────────────────────────────────── */
+const state={platform:'chatgpt',selections:{},custom:''};
+sections.forEach(s=>state.selections[s.key]={});
+
+/* ─────────────────────────────────────────
+   RENDER
+───────────────────────────────────────── */
+function render(){
+  const root=document.getElementById('sections');
+  root.innerHTML='';
+  sections.forEach((s,i)=>{
+    const el=document.createElement('div');
+    el.className='accordion'+(i<2?' open':'');
+    const numClass=s.isNew?'acc-num new-sec':'acc-num';
+    el.innerHTML=`<button class="acc-head">
+      <span class="${numClass}">${String(i+1).padStart(2,'0')}</span>
+      <span class="acc-icon">${s.icon}</span>
+      <span class="acc-title">${s.title}${s.isNew?'<span class="badge new" style="margin-left:8px">NEW</span>':''}</span>
+      <span class="acc-chev">›</span>
+    </button><div class="acc-body"></div>`;
+    const body=el.querySelector('.acc-body');
+    s.groups.forEach(g=>{
+      const[name,opts,type,style]=g;
+      const isSelfie=style==='selfie';
+      const lblClass=isSelfie?'grp-label cyan':'grp-label';
+      body.insertAdjacentHTML('beforeend',`<div class="${lblClass}">${name}${isSelfie?' 📱':''}</div>`);
+      const wrap=document.createElement('div');
+      wrap.className='chips';
+      opts.forEach(o=>{
+        const b=document.createElement('button');
+        b.className=isSelfie?'chip selfie-chip':'chip';
+        b.textContent=o;
+        b.onclick=()=>pick(s.key,name,o,type);
+        wrap.appendChild(b);
+      });
+      body.appendChild(wrap);
+    });
+    el.querySelector('.acc-head').onclick=()=>el.classList.toggle('open');
+    root.appendChild(el);
+  });
+  sync();build();
+}
+
+/* ─────────────────────────────────────────
+   PICK
+───────────────────────────────────────── */
+function pick(section,group,opt,type){
+  const multi=type==='multi';
+  const cur=state.selections[section][group]||[];
+  if(multi){
+    cur.includes(opt)?cur.splice(cur.indexOf(opt),1):cur.push(opt);
+    state.selections[section][group]=cur;
+  }else{
+    state.selections[section][group]=[opt];
+    if(section==='direction'&&group==='Master Mode')applyPreset(opt);
+  }
+  sync();build();
+}
+
+/* ─────────────────────────────────────────
+   PRESET ROUTING — updated for unified camera section
+───────────────────────────────────────── */
+const CAMERA_BODY_OPTIONS=[
+  'Hasselblad medium-format look','Leica editorial look','DSLR realism',
+  'Telephoto compression look','Magazine cover crop','iPhone front camera portrait mode'
+];
+const FOCAL_LENGTH_MAP={
+  '85mm portrait lens':'85mm — portrait compression',
+  '50mm environmental lens':'50mm — natural human perspective',
+  '35mm intimate lens':'35mm — intimate room context',
+  '28mm — selfie-style environmental':'28mm — selfie-style environmental',
+  '28mm selfie lens':'28mm — selfie-style environmental',
+  'iPhone front camera portrait mode':'Selfie arm distance — natural portrait'
+};
+const SELFIE_POSE_MAP={
+  'Seated at vanity — candid capture':'Seated at vanity — candid capture',
+  'Mirror selfie — full length':'Gazing softly at reflection in mirror'
+};
+
+function applyPreset(name){
+  const p=presets[name];if(!p)return;
+  set('category','Category',p.category);
+  set('direction','Sensuality Level',p.tone);
+  set('lighting','Lighting',p.lighting);
+  set('environment','Location',p.environment);
+  set('lighting','Color Grading',p.grading);
+  set('camera','Composition',p.composition);
+  if(p.fabric)set('category','Material Character',p.fabric,true);
+
+  // Pose: check for selfie pose
+  if(p.pose&&SELFIE_POSE_MAP[p.pose]){
+    set('pose','Self-Portrait Pose',SELFIE_POSE_MAP[p.pose]);
+  }else if(p.pose){
+    set('pose','Pose Engine',p.pose);
+  }
+
+  // Lens routing: camera body → camera section; focal length → camera/Lens Behavior
+  if(p.lens){
+    if(CAMERA_BODY_OPTIONS.includes(p.lens)){
+      set('camera','Camera Body / Look',p.lens);
+    }else if(FOCAL_LENGTH_MAP[p.lens]){
+      set('camera','Lens Behavior',FOCAL_LENGTH_MAP[p.lens],true);
+    }
+  }
+
+  // Selfie presets: auto-set Shot Type
+  if(name==='Morning Selfie Edit'){
+    set('shottype','Self-Portrait Mode','Bathroom vanity — casual morning');
+    set('shottype','Shot Distance','Mid-shot — waist up');
+  }
+  if(name==='Velvet Noir Selfie'){
+    set('shottype','Self-Portrait Mode','Mirror selfie — full length');
+    set('shottype','Shot Distance','Full body editorial');
+  }
+}
+
+/* ─────────────────────────────────────────
+   HELPERS
+───────────────────────────────────────── */
+function set(sec,grp,val,append=false){
+  const a=state.selections[sec][grp]||[];
+  state.selections[sec][grp]=append?[...new Set([...a,val])]:[val];
+}
+function get(sec,grp){return(state.selections[sec][grp]||[]).join(', ')}
+function flat(sec){
+  return Object.entries(state.selections[sec])
+    .flatMap(([g,v])=>(v||[]).map(val=>({g,val})));
+}
+function isSelfieActive(){
+  return flat('shottype').some(x=>x.g==='Self-Portrait Mode')||
+         flat('pose').some(x=>x.g==='Self-Portrait Pose');
+}
+
+/* ─────────────────────────────────────────
+   SYNC
+───────────────────────────────────────── */
+function sync(){
+  document.querySelectorAll('.chip').forEach(b=>b.classList.remove('sel'));
+  document.querySelectorAll('.accordion').forEach((acc,si)=>{
+    const s=sections[si];if(!s)return;
+    let gi=0;
+    acc.querySelectorAll('.chips').forEach(wrap=>{
+      const g=s.groups[gi++];if(!g)return;
+      wrap.querySelectorAll('.chip').forEach((b,idx)=>{
+        if((state.selections[s.key][g[0]]||[]).includes(g[1][idx]))
+          b.classList.add('sel');
+      });
+    });
+  });
+}
+
+/* ─────────────────────────────────────────
+   INTELLIGENT ADDITIONS
+───────────────────────────────────────── */
+function intelligentAdditions(){
+  const add=[];
+  const cat=get('category','Category');
+  const garment=get('category','Garment Type');
+  const riskItems=flat('failure').filter(x=>x.g==='Risk Flags').map(x=>x.val).join(', ');
+  const shotMode=get('shottype','Self-Portrait Mode');
+  const shotDist=get('shottype','Shot Distance');
+  const selfieFlag=isSelfieActive();
+
+  // Shot Type auto-directions
+  if(selfieFlag)
+    add.push('SELFIE MODE: warm intimate lighting, front-facing camera naturalness, casual emotional warmth, avoid stiff editorial posing, natural self-portrait feel, handheld authenticity.');
+  if(shotDist.includes('Beauty close-up'))
+    add.push('Shot direction: tight facial framing, emphasis on expression and skin texture, extreme shallow depth of field, soft bokeh background.');
+  if(shotDist.includes('Garment detail shot'))
+    add.push('Shot direction: macro fabric detail, emphasize material texture and garment quality, ultra-shallow depth of field, close-up product photography.');
+  if(shotDist.includes('Atmospheric wide'))
+    add.push('Shot direction: environment-first framing, model integrated into scene rather than dominating it, wide editorial composition.');
+
+  // Category auto-directions
+  if(cat.includes('Babydoll')||garment.includes('babydoll'))
+    add.push('Auto direction: softer posing, warm diffused light, floating chiffon/satin movement, intimate suite environment, gentle emotional framing.');
+  if(cat.includes('Bridal')||garment.includes('bridal')||garment.includes('Veil'))
+    add.push('Auto direction: ivory/champagne palette, elegant bridal posture, silk/satin rendering, refined jewelry, softer emotional expression.');
+  if(cat.includes('High Fashion'))
+    add.push('Auto direction: stronger silhouette, controlled drama, couture styling, magazine-grade composition.');
+  if(cat.includes('Lounge'))
+    add.push('Auto direction: cozy morning intimacy, cashmere/cotton texture, relaxed home editorial realism.');
+  if(cat.includes('Swimwear'))
+    add.push('Auto direction: resortwear layering, linen/sarong/silk wraps, luxury poolside or villa framing.');
+  if(cat.includes('Sporty'))
+    add.push('Auto direction: clean athletic lines, tonal palette, minimal accessories, movement-forward editorial.');
+
+  // Material guards
+  const mat=get('category','Material Character');
+  if(mat.includes('Velvet'))
+    add.push('Material guard: preserve velvet nap direction, avoid blown-out highlights, maintain rich matte surface depth.');
+  if(mat.includes('Metallic foil'))
+    add.push('Material guard: control metallic reflections, avoid overblown flare, keep editorial distance from explicit glare.');
+
+  // Risk flag guards
+  if(riskItems.match(/Reflective satin|Mirror reflections/))
+    add.push('Failure guard: strengthen reflection control, avoid warped mirrored anatomy, avoid blown-out satin highlights.');
+  if(riskItems.match(/Low light|Extreme pose|Hands near face/))
+    add.push('Failure guard: strengthen hand, anatomy, face, and pose stability negatives.');
+  if(riskItems.match(/Transparent-looking fabric|Complex lace|Wind movement/))
+    add.push('Failure guard: enforce opaque coverage, natural fabric edges, clean lace detail, non-explicit styling.');
+  if(riskItems.includes('Selfie arm anatomy'))
+    add.push('Failure guard: enforce natural outstretched arm anatomy, correct phone grip, no distorted selfie-arm perspective.');
+
+  // Visual DNA guards
+  const dna=get('visualdna','Visual DNA');
+  const editStyle=get('visualdna','Editorial Style');
+  if(dna.includes('Noir')||editStyle.includes('Magazine Cover'))
+    add.push('Visual DNA guard: controlled contrast, stronger silhouette, editorial distance, avoid tacky boudoir drift.');
+  if(dna.includes('Bridal')||dna.includes('Soft Hotel'))
+    add.push('Visual DNA guard: ivory/champagne softness, refined fabric behavior, calm posture, tasteful campaign polish.');
+
+  // Composition guard
+  const comp=get('camera','Composition');
+  if(comp.match(/negative space|lower third|copy space/i))
+    add.push('Composition guard: reserve clean negative space, keep body framing tasteful and fashion-led.');
+  if(comp.includes('Mirror'))
+    add.push('Composition guard: mirror reflection must be anatomically correct and not duplicated incorrectly.');
+
+  // Surface logic
+  const surface=get('environment','Surface Contact');
+  if(surface.match(/bed|chair|floor/))
+    add.push('Surface logic: believable contact shadows, fabric compression, natural body weight against surface.');
+
+  // Physics logic
+  const motion=get('motionphysics','Motion Quality');
+  if(motion.match(/robe|silk|chiffon/))
+    add.push('Physics logic: fabric movement subtle, elegant, and anatomically plausible.');
+
+  return add;
+}
+
+/* ─────────────────────────────────────────
+   BUILD PROMPT — 4-platform output
+───────────────────────────────────────── */
+function build(){
+  state.custom=document.getElementById('custom').value.trim();
+  const additions=intelligentAdditions();
+  const selfie=isSelfieActive();
+
+  // SUBJECT
+  const subject=[
+    get('model','Age Range')&&`adult female fashion model, ${get('model','Age Range')}`,
+    get('model','Skin Tone')&&`${get('model','Skin Tone')} skin tone`,
+    get('model','Hair')&&`${get('model','Hair')} hairstyle`,
+    get('model','Body Proportions')&&`${get('model','Body Proportions')} natural realistic proportions`,
+    get('model','Model Continuity')
+  ].filter(Boolean).join(', ')||'adult female fashion model with natural realistic proportions';
+
+  // WARDROBE
+  const wardrobe=[
+    get('category','Category')&&`category: ${get('category','Category')}`,
+    get('category','Garment Type'),
+    get('category','Material Character'),
+    get('category','Color Palette'),
+    get('layering','Garment Layers'),
+    get('layering','Accessory Direction')
+  ].filter(Boolean).join(', ')||'tasteful opaque-coverage luxury lingerie styling';
+
+  // DIRECTION
+  const direction=[
+    get('direction','Master Mode'),
+    get('direction','Sensuality Level')&&`sensuality: ${get('direction','Sensuality Level')}`,
+    get('visualdna','Visual DNA'),
+    get('visualdna','Editorial Style'),
+    get('visualdna','Aesthetic Discipline')
+  ].filter(Boolean).join(', ')||'tasteful luxury fashion editorial';
+
+  // SHOT TYPE
+  const shotParts=[get('shottype','Shot Distance'),get('shottype','Self-Portrait Mode')].filter(Boolean);
+  const shotDesc=shotParts.join(', ');
+
+  // SCENE
+  const scene=[
+    state.custom,
+    get('environment','Location'),
+    get('environment','Mood Props'),
+    get('environment','Surface Contact'),
+    get('motionphysics','Environmental Physics')
+  ].filter(Boolean).join(', ')||'quiet premium editorial setting with refined atmosphere';
+
+  // POSE
+  const pose=[
+    get('pose','Pose Engine'),
+    get('pose','Self-Portrait Pose'),
+    get('pose','Expression'),
+    get('pose','Pose State'),
+    get('motionphysics','Motion Quality'),
+    get('motionphysics','Fabric Physics'),
+    get('pose','Anatomical Realism')
+  ].filter(Boolean).join(', ')||'elegant non-explicit fashion pose with relaxed expression';
+
+  // LOOK
+  const look=[
+    get('lighting','Lighting'),
+    get('lighting','Color Grading'),
+    get('lighting','Atmosphere'),
+    get('lighting','Skin & Body Realism')
+  ].filter(Boolean).join(', ')||'soft diffused professional editorial lighting, premium color grading';
+
+  // CAMERA
+  const camera=[
+    get('camera','Camera Body / Look'),
+    get('camera','Aspect Ratio'),
+    get('camera','Composition'),
+    get('camera','Lens Mood'),
+    get('camera','Lens Behavior')
+  ].filter(Boolean).join(', ')||'high-resolution fashion photography, clean negative space';
+
+  const auto=additions.length?`Editorial intelligence: ${additions.join(' ')}`:'';
+  const safety='adult-only, tasteful fashion/editorial, non-explicit, no nudity, no sexual act, no fetish styling, no pornographic camera angle, no teen-coded appearance, no text, no watermark, no logo.';
+
+  // ASPECT RATIO → Midjourney --ar flag
+  const arRaw=get('camera','Aspect Ratio');
+  const arMap={'9:16 vertical':'9:16','4:5 portrait':'4:5','3:2 editorial':'3:2','4:3 campaign crop':'4:3','1:1 social crop':'1:1'};
+  const mjAr=arMap[arRaw]||'4:5';
+
+  // ── POSITIVE PROMPT per platform ──
+  let positive='';
+
+  if(state.platform==='chatgpt'){
+    positive=`Create a professional luxury lingerie fashion editorial photograph.${shotDesc?` Shot type: ${shotDesc}.`:''} Creative direction: ${direction}. Subject: ${subject}. Wardrobe and styling: ${wardrobe}. Scene and mood: ${scene}. Pose and emotional tone: ${pose}. Lighting and color grade: ${look}. Camera and composition: ${camera}. ${auto} Technical finish: realistic skin texture, natural fabric behavior, refined styling, premium campaign polish. Safety: ${safety}`;
+  }else if(state.platform==='gemini'){
+    positive=`Generate a tasteful adult-only luxury lingerie fashion editorial image.\n${shotDesc?`SHOT TYPE: ${shotDesc}.\n`:''}CREATIVE DIRECTION: ${direction}.\nSUBJECT: ${subject}.\nWARDROBE / STYLING: ${wardrobe}.\nSCENE: ${scene}.\nPOSE / EMOTION: ${pose}.\nLIGHTING / COLOR: ${look}.\nCAMERA / COMPOSITION: ${camera}.\nEDITORIAL INTELLIGENCE: ${additions.join(' ')||'Maintain luxury fashion restraint, refined styling, and implication-based sensuality'}.\nTECHNICAL: realistic skin texture, natural fabric behavior, premium campaign polish.\nSAFETY: ${safety}`;
+  }else if(state.platform==='midjourney'){
+    // MJ uses compact, image-first natural language
+    positive=[
+      'luxury lingerie fashion editorial photograph',
+      shotDesc,
+      direction,
+      subject,
+      wardrobe,
+      scene,
+      pose,
+      look,
+      camera,
+      'tasteful adult-only fashion editorial, non-explicit, premium campaign polish, photorealistic'
+    ].filter(Boolean).join(', ');
+  }else{ // stable diffusion
+    positive=[
+      'high quality luxury lingerie editorial fashion photograph, photorealistic, 8k resolution',
+      shotDesc,
+      subject,
+      wardrobe,
+      direction,
+      pose,
+      scene,
+      look,
+      camera,
+      'professional photography, tasteful, fashion editorial, natural fabric behavior, premium campaign polish, film grain, masterpiece'
+    ].filter(Boolean).join(', ');
+  }
+
+  // ── NEGATIVE PROMPT ──
+  let neg=[
+    'deformed hands','bad anatomy','extra fingers','distorted face','unnatural body proportions',
+    'plastic skin','low quality','blurry','watermark','text','logo',
+    'minor','teen-coded appearance','age ambiguity',
+    'nudity','sexual act','pornographic framing','fetish styling',
+    'explicit anatomy wording','voyeuristic camera angle','exploitative descriptors'
+  ];
+
+  // Selfie-specific negatives
+  if(selfie){
+    neg.push('wide-angle selfie distortion','floating detached phone','distorted selfie arm anatomy','incorrect mirror reflection anatomy','merged reflection body');
+  }
+
+  // Risk flag negatives
+  flat('failure').filter(x=>x.g==='Risk Flags').forEach(x=>{
+    const v=x.val.toLowerCase();
+    if(v.includes('satin'))neg.push('overblown satin reflections','warped reflective fabric');
+    if(v.includes('mirror'))neg.push('incorrect mirror anatomy','reflection mismatch');
+    if(v.includes('hands near'))neg.push('deformed hands near face');
+    if(v.includes('low light'))neg.push('muddy low-light artifacts');
+    if(v.includes('transparent'))neg.push('transparent clothing','exposed anatomy');
+    if(v.includes('lace'))neg.push('messy lace artifacts');
+    if(v.includes('extreme pose'))neg.push('broken pose anatomy');
+    if(v.includes('wet'))neg.push('soaked clothing artifacts','water distortion');
+    if(v.includes('wind'))neg.push('chaotic fabric movement','unnatural wind-blown anatomy');
+    if(v.includes('accessories'))neg.push('tangled accessories','distorted jewelry');
+    if(v.includes('selfie arm'))neg.push('distorted outstretched arm','broken elbow anatomy','unnatural phone grip');
+  });
+
+  // Guard level
+  const guardLevel=get('failure','Guard Level');
+  if(guardLevel.includes('Enhanced')){
+    neg.push('broken arm anatomy','floating limbs','disconnected body parts','misaligned shoulders','fabric clipping through body','impossible garment physics','merged fabric layers');
+  }
+  if(guardLevel.includes('Maximum')){
+    neg.push('broken arm anatomy','floating limbs','disconnected body parts','misaligned shoulders','fabric clipping through body','impossible garment physics','merged fabric layers','overexposed skin','underexposed garment detail','incorrect reflection physics','impossible shadow direction','overposed glamour arch','porno-adjacent composition','editorial drift toward explicit','structural seam artifacts','artificial studio sheen');
+  }
+
+  const negClean=[...new Set(neg)].join(', ');
+  const negCard=document.getElementById('neg-card');
+  const negTitle=document.getElementById('neg-card-title');
+  const posTitle=document.getElementById('pos-card-title');
+
+  // Platform-specific output formatting
+  if(state.platform==='midjourney'){
+    const mjCommand=`${positive} --ar ${mjAr} --style raw --v 7 --no ${negClean}`;
+    document.getElementById('positive').textContent=positive;
+    document.getElementById('negative').textContent=mjCommand;
+    negTitle.textContent='Midjourney Command (paste-ready)';
+    posTitle.textContent='Prompt Description';
+    negCard.className='card mj';
+  }else if(state.platform==='stablediffusion'){
+    document.getElementById('positive').textContent=positive;
+    document.getElementById('negative').textContent=negClean;
+    negTitle.textContent='Negative Prompt (Stable Diffusion)';
+    posTitle.textContent='Positive Prompt';
+    negCard.className='card sd';
+  }else{
+    document.getElementById('positive').textContent=positive;
+    document.getElementById('negative').textContent='Please avoid: '+negClean+'.';
+    negTitle.textContent='Negative Prompt';
+    posTitle.textContent='Positive Prompt';
+    negCard.className='card neg';
+  }
+
+  const complete=sections.filter(s=>flat(s.key).length).length;
+  document.getElementById('layerCount').textContent=`${complete}/${sections.length}`;
+  document.getElementById('tokenCount').textContent=Math.ceil(
+    (positive+' '+neg.join(' ')).split(/\s+/).length*1.33
+  );
+  document.getElementById('safetyScore').textContent=
+    (flat('failure').length)>3?'Strong':'Base';
+  document.getElementById('directorScore').textContent=
+    get('direction','Master Mode')?'Preset':'Manual';
+
+  renderMap(additions);
+  localStorage.setItem('lingerie_prompt_v3',JSON.stringify(state));
+}
+
+/* ─────────────────────────────────────────
+   MAP & ASSIST
+───────────────────────────────────────── */
+function renderMap(additions){
+  const map=document.getElementById('map');
+  map.innerHTML='';
+  sections.forEach(s=>{
+    const on=flat(s.key).length>0;
+    map.insertAdjacentHTML('beforeend',
+      `<div class="map-node${on?' on':''}">${s.icon}<br>${s.title.split(' ')[0]}</div>`
+    );
+  });
+  const selfie=isSelfieActive();
+  document.getElementById('assist').innerHTML=(
+    additions.length?additions:['Manual mode — choose a Creative Direction preset for automatic editorial logic.']
+  ).map(x=>{
+    const isSelfieNote=x.startsWith('SELFIE MODE')||x.includes('selfie');
+    return`<div class="assist-pill${isSelfieNote?' selfie-pill':''}"><strong>Auto</strong>${x}</div>`;
+  }).join('');
+}
+
+/* ─────────────────────────────────────────
+   UTILITIES
+───────────────────────────────────────── */
+function showToast(msg='Copied'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1400);
+}
+function copyText(txt){
+  navigator.clipboard?.writeText(txt).then(()=>showToast()).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=txt;document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');ta.remove();showToast();
+  });
+}
+function download(name,text){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
+  a.download=name;a.click();URL.revokeObjectURL(a.href);
+  showToast('Downloaded');
+}
+function getFullPackage(){
+  const pos=document.getElementById('positive').textContent;
+  const neg=document.getElementById('negative').textContent;
+  if(state.platform==='midjourney')
+    return 'MIDJOURNEY COMMAND\n'+neg;
+  if(state.platform==='stablediffusion')
+    return 'POSITIVE PROMPT (SD)\n'+pos+'\n\nNEGATIVE PROMPT (SD)\n'+neg;
+  return 'POSITIVE PROMPT\n'+pos+'\n\nNEGATIVE PROMPT\n'+neg;
+}
+
+/* ─────────────────────────────────────────
+   EVENT WIRING
+───────────────────────────────────────── */
+document.addEventListener('click',e=>{
+  if(e.target.matches('[data-copy]'))
+    copyText(document.getElementById(e.target.dataset.copy).textContent);
+});
+document.getElementById('copyAll').onclick=()=>copyText(getFullPackage());
+document.getElementById('downloadTxt').onclick=()=>download('lingerie_editorial_prompt.txt',getFullPackage());
+document.getElementById('downloadJson').onclick=()=>download('lingerie_editorial_preset.json',JSON.stringify(state,null,2));
+document.getElementById('resetAll').onclick=()=>{
+  sections.forEach(s=>state.selections[s.key]={});
+  document.getElementById('custom').value='';
+  sync();build();showToast('Reset');
+};
+document.getElementById('custom').oninput=build;
+
+// Platform toggle — 4 platforms
+const platforms=['chatgpt','gemini','midjourney','stablediffusion'];
+platforms.forEach(p=>{
+  document.getElementById(`btn-${p}`).onclick=()=>{
+    state.platform=p;
+    platforms.forEach(x=>{
+      const btn=document.getElementById(`btn-${x}`);
+      btn.classList.toggle('active',x===p);
+      btn.classList.remove('mj-active','sd-active');
+    });
+    const activeBtn=document.getElementById(`btn-${p}`);
+    if(p==='midjourney')activeBtn.classList.add('mj-active');
+    if(p==='stablediffusion')activeBtn.classList.add('sd-active');
+    build();
+  };
+});
+
+/* ─────────────────────────────────────────
+   INIT
+───────────────────────────────────────── */
+try{
+  const saved=JSON.parse(localStorage.getItem('lingerie_prompt_v3')||'null');
+  if(saved&&saved.selections)Object.assign(state,saved);
+}catch(e){}
+render();
+document.getElementById(`btn-${state.platform||'chatgpt'}`).click();
+</script>
+</body>
+</html>
